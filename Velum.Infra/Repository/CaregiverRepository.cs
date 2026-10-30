@@ -1,0 +1,34 @@
+using Microsoft.EntityFrameworkCore;
+using Velum.Domain.Entities;
+using Velum.Domain.Interfaces.Repository;
+using Velum.Infra.DataBase;
+
+namespace Velum.Infra.Repository;
+
+public class CaregiverRepository(AppDbContext _dbContext) : ICaregiverRepository
+{
+    public async Task<Guid> CreateAsync(CaregiverEntity caregiver)
+    {
+        var response = await _dbContext.Caregivers.AddAsync(caregiver);
+        await  _dbContext.SaveChangesAsync();
+        return response.Entity.Id ??  Guid.Empty;
+    }
+
+    public async Task<CaregiverEntity> GetByIdAsync(Guid id)
+    {
+        var response = await _dbContext.Caregivers.FirstOrDefaultAsync(c => c.Id == id);
+        return response;
+    }
+
+    public async Task<CaregiverEntity> FindByEmailAsync(string email)
+    {
+        var response = await _dbContext.Caregivers.FirstOrDefaultAsync(c => c.Email == email);
+        return response;
+    }
+
+    public async Task<CaregiverEntity> FindByIdAsync(Guid id)
+    {
+        var response = await _dbContext.Caregivers.FirstOrDefaultAsync(c => c.Id == id);
+        return response;
+    }
+}

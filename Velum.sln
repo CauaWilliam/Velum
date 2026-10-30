@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Velum.API", "Velum.API\Velum.API.csproj", "{7F130B8A-3740-4830-925F-24730304EF55}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Velum.Domain", "Velum.Domain\Velum.Domain.csproj", "{6C44EEC5-6F34-43F4-BA1B-2F6F6FBA3725}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Velum.Infra", "Velum.Infra\Velum.Infra.csproj", "{A434E461-72F8-48F8-9928-6D644E04E9BC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Velum.Application", "Velum.Application\Velum.Application.csproj", "{D4409330-69AE-44EA-A18A-1658C0C7A221}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Velum.Tests", "Velum.Tests\Velum.Tests.csproj", "{A88A7668-47FF-451B-A5E3-759D785C227C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7F130B8A-3740-4830-925F-24730304EF55}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F130B8A-3740-4830-925F-24730304EF55}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F130B8A-3740-4830-925F-24730304EF55}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F130B8A-3740-4830-925F-24730304EF55}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6C44EEC5-6F34-43F4-BA1B-2F6F6FBA3725}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C44EEC5-6F34-43F4-BA1B-2F6F6FBA3725}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C44EEC5-6F34-43F4-BA1B-2F6F6FBA3725}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C44EEC5-6F34-43F4-BA1B-2F6F6FBA3725}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A434E461-72F8-48F8-9928-6D644E04E9BC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A434E461-72F8-48F8-9928-6D644E04E9BC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A434E461-72F8-48F8-9928-6D644E04E9BC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A434E461-72F8-48F8-9928-6D644E04E9BC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D4409330-69AE-44EA-A18A-1658C0C7A221}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D4409330-69AE-44EA-A18A-1658C0C7A221}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D4409330-69AE-44EA-A18A-1658C0C7A221}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D4409330-69AE-44EA-A18A-1658C0C7A221}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A88A7668-47FF-451B-A5E3-759D785C227C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A88A7668-47FF-451B-A5E3-759D785C227C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A88A7668-47FF-451B-A5E3-759D785C227C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A88A7668-47FF-451B-A5E3-759D785C227C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
