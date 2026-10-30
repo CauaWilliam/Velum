@@ -7,7 +7,7 @@ especial, entre eles:
 - Outros membros
 Utilizando tecnologias do ecossistema .NET como o C# e EntityFramework 
 
-=======================================================================================================================
+===========================================================================================
 
 Velum is a project focused on helping families manage the care of family members who need additional support, including:
 - Grandparents
@@ -23,7 +23,7 @@ Essa é uma API REST, que faz uso de:
 - Autenticação via JWT
 - Uso de Argon2 para hash de senhas 
 
-=======================================================================================================================
+===========================================================================================
 
 The backend is built with ASP.NET Core and follows Clean Architecture principles.
 It is a RESTful API that provides the following features:
@@ -40,7 +40,7 @@ como escola, consulta médica, ir na casa de alguém e etc. Acreditamos que essa
 famílias que possuem crianças pequenas ou idosos, principalmente quando, a família não consegue ter apenas uma pessoa em
 específico para ficar nos comandos do cuidador.
 
-=======================================================================================================================
+===========================================================================================
 
 Velum is a care management platform designed for families who hire caregivers to look after their loved ones. It enables
 family members and caregivers to coordinate and manage a patient's daily routine.
