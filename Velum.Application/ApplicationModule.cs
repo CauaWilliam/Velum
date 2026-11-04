@@ -28,7 +28,7 @@ public static class ApplicationModule
         services.AddScoped<IConsumerLoginUseCase, ConsumerLoginUseCase>();
         services.AddScoped<ICaregiverLoginUseCase, CaregiverLoginUseCase>();
         services.AddScoped<IConsumerRefreshTokenUseCase, ConsumerRefreshTokenUseCase>();
-        services.AddScoped<ICaregiverRefreshTokenUseCase, CaregiverConsumerRefreshTokenUseCase>();
+        services.AddScoped<ICaregiverRefreshTokenUseCase, CaregiverRefreshTokenUseCase>();
         services.AddScoped<IValidator<RefreshTokenDto>, RefreshTokenDtoValidator>();
         services.AddScoped<ICreatePatientUseCase, CreateCreatePatientUseCase>();
         services.AddScoped<IValidator<CreatePatientDto>, CreatePatientDtoValidator>();

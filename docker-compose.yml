@@ -9,7 +9,7 @@
       POSTGRES_DB: ${DB_NAME}
 
     ports:
-      - "5432:5432"
+      - ${DB_PORT1}:${DB_PORT2}
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
