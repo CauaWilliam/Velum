@@ -1,56 +1,79 @@
-﻿using Velum.Domain.Entities;
+using FluentAssertions;
+using Velum.Domain.Entities;
+using Velum.Domain.Functions.Errors;
 
-namespace Velum.Tests.Entities;
+namespace Velum.Tests.Unit.Entities;
 
 public class ConsumerRefreshTokenEntityTests
 {
     [Fact]
-    public void Constructor_WithValidParameters_InitializesUserProperties()
+    public void Constructor_ShouldInitializeProperties_WhenParametersAreValid()
     {
-        //Arrange
-        Guid expectedUserId = Guid.NewGuid();
-        string expectedTokenHash = "23l1jksjlçajdasiudhmc_123@@#3asd";
-        int expiresInDays = 10;
-        DateTime expectedExpiration = DateTime.UtcNow.AddDays(expiresInDays);
+        // Arrange
+        var userId = Guid.NewGuid();
+        const string tokenHash = "token_hash_value_123";
+        const int expiresInDays = 7;
+        var expectedExpiration = DateTime.UtcNow.AddDays(expiresInDays);
 
-        //Act
-        var refreshToken = new ConsumerRefreshTokenEntity(expectedUserId, expectedTokenHash, expiresInDays);
-        
-        //Assert
-        Assert.Equal(expectedUserId, refreshToken.UserId);
-        Assert.Equal(expectedTokenHash, refreshToken.TokenHash);
-        Assert.Equal(DateTimeKind.Utc, refreshToken.ExpiresAtUtc.Kind);
-        Assert.True((refreshToken.ExpiresAtUtc - expectedExpiration).Duration() < TimeSpan.FromSeconds(5));
+        // Act
+        var refreshToken = new ConsumerRefreshTokenEntity(userId, tokenHash, expiresInDays);
+
+        // Assert
+        refreshToken.Id.Should().NotBeEmpty();
+        refreshToken.UserId.Should().Be(userId);
+        refreshToken.TokenHash.Should().Be(tokenHash);
+        refreshToken.IsRevoked.Should().BeFalse();
+        refreshToken.ExpiresAtUtc.Kind.Should().Be(DateTimeKind.Utc);
+        refreshToken.ExpiresAtUtc.Should().BeCloseTo(expectedExpiration, TimeSpan.FromSeconds(5));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(-10)]
+    public void Constructor_ShouldThrowRefreshTokenHasExpired_WhenExpiresInDaysIsZeroOrNegative(int invalidExpiresInDays)
+    {
+        // Act
+        var act = () => new ConsumerRefreshTokenEntity(Guid.NewGuid(), "hash", invalidExpiresInDays);
+
+        // Assert
+        act.Should().Throw<RefreshTokenHasExpired>();
     }
 
     [Fact]
-    public void RefreshTokenIsValid_IsNotRevokedOrExpired_ReturnsTrue()
+    public void IsValid_ShouldReturnTrue_WhenTokenIsNotRevokedAndNotExpired()
     {
-        //Arrange
-        Guid userId = Guid.NewGuid();
-        string tokenHash = "validtokenHash";
-        int expiresInDays = 10;
+        // Arrange & Act
+        var refreshToken = new ConsumerRefreshTokenEntity(Guid.NewGuid(), "hash", 7);
 
-        //Act
-        var refreshToken = new ConsumerRefreshTokenEntity(userId, tokenHash, expiresInDays);
-        
-        //Assert
-        Assert.True(refreshToken.IsValid());
+        // Assert
+        refreshToken.IsValid().Should().BeTrue();
     }
 
     [Fact]
-    public void SetTokenIsRevoe_ReturnsTrue()
+    public void IsValid_ShouldReturnFalse_WhenTokenIsRevoked()
     {
-        //Arrange
-        Guid userId = Guid.NewGuid();
-        string tokenHash = "validtokenHash";
-        int expiresInDays = 10;
-        
-        //Act
-        var refreshToken = new ConsumerRefreshTokenEntity(userId, tokenHash, expiresInDays);
+        // Arrange
+        var refreshToken = new ConsumerRefreshTokenEntity(Guid.NewGuid(), "hash", 7);
+
+        // Act
         refreshToken.Revoke();
-        
-        //Assert
-        Assert.True(refreshToken.IsRevoked);
+
+        // Assert
+        refreshToken.IsValid().Should().BeFalse();
+        refreshToken.IsRevoked.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Revoke_ShouldSetIsRevokedToTrue()
+    {
+        // Arrange
+        var refreshToken = new ConsumerRefreshTokenEntity(Guid.NewGuid(), "hash", 7);
+
+        // Act
+        refreshToken.Revoke();
+
+        // Assert
+        refreshToken.IsRevoked.Should().BeTrue();
     }
 }

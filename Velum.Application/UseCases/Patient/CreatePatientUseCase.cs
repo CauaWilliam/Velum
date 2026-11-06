@@ -21,7 +21,7 @@ IPatientRepository _patientRepository
         var consumerExist = await _consumerRepository.FindByIdAsync(consumerId);
         if (consumerExist is null) throw new UnauthorizedAccessException();
 
-        PatientEntity patient = new PatientEntity(data.Name, consumerId, data.Observations);
+        PatientEntity patient = new PatientEntity(data.Name, consumerId, data.Observation);
         
         await _patientRepository.CreateAsync(patient);
 

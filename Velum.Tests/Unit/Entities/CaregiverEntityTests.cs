@@ -1,24 +1,63 @@
+using FluentAssertions;
 using Velum.Domain.Entities;
 
-namespace Velum.Tests.Entities;
+namespace Velum.Tests.Unit.Entities;
 
 public class CaregiverEntityTests
 {
     [Fact]
-    public void Constructor_ShouldReturnOneCaregiver_WithAllValidParams()
+    public void Constructor_ShouldInitializeProperties_WhenParametersAreValid()
     {
-        string expectedName = "Cuidador";
-        string expectedEmail = "cuidador@gmail.com";
-        string expectedPassowrdhash = "asdjasjdlasjkdjsAS@1356ASdsss";
-        Guid expectedConsumerId = new Guid();
-        Role expectedRole = Role.Caregiver;
+        // Arrange
+        const string expectedName = "Cuidador";
+        const string expectedEmail = "cuidador@gmail.com";
+        const string expectedPasswordHash = "hashedPassword123";
+        var expectedConsumerId = Guid.NewGuid();
+        const Role expectedRole = Role.Caregiver;
 
-        var user = new CaregiverEntity(expectedName, expectedEmail, expectedConsumerId, expectedPassowrdhash, expectedRole);
-        
-        Assert.Equal(expectedName, user.Name);
-        Assert.Equal(expectedEmail, user.Email);
-        Assert.Equal(expectedPassowrdhash, user.PasswordHash);
-        Assert.Equal(expectedConsumerId, user.ConsumerId);
-        Assert.Equal(expectedRole, user.UserRole);
+        // Act
+        var caregiver = new CaregiverEntity(expectedName, expectedEmail, expectedConsumerId, expectedPasswordHash, expectedRole);
+
+        // Assert
+        caregiver.Id.Should().NotBeNull();
+        caregiver.Id.Should().NotBe(Guid.Empty);
+        caregiver.Name.Should().Be(expectedName);
+        caregiver.Email.Should().Be(expectedEmail);
+        caregiver.ConsumerId.Should().Be(expectedConsumerId);
+        caregiver.PasswordHash.Should().Be(expectedPasswordHash);
+        caregiver.UserRole.Should().Be(expectedRole);
+        caregiver.CreatedAt.Should().NotBeNullOrWhiteSpace();
+        caregiver.UpdatedAt.Should().NotBeNullOrWhiteSpace();
+        caregiver.Patients.Should().NotBeNull().And.BeEmpty();
+    }
+
+    [Fact]
+    public void Constructor_ShouldInitializeEmptyProperties_WhenUsingParameterlessConstructor()
+    {
+        // Act
+        var caregiver = new CaregiverEntity();
+
+        // Assert
+        caregiver.Id.Should().BeNull();
+        caregiver.Name.Should().BeNull();
+        caregiver.Email.Should().BeNull();
+        caregiver.PasswordHash.Should().BeNull();
+        caregiver.CreatedAt.Should().BeNull();
+        caregiver.UpdatedAt.Should().BeNull();
+        caregiver.UserRole.Should().BeNull();
+    }
+
+    [Fact]
+    public void Update_ShouldUpdateUpdatedAtProperty()
+    {
+        // Arrange
+        var caregiver = new CaregiverEntity("Caregiver", "caregiver@test.com", Guid.NewGuid(), "hash", Role.Caregiver);
+
+        // Act
+        var updated = caregiver.Update();
+
+        // Assert
+        updated.Should().NotBeNullOrWhiteSpace();
+        caregiver.UpdatedAt.Should().Be(updated);
     }
 }
