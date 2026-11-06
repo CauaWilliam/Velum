@@ -1,4 +1,4 @@
-namespace Velum.Application.UseCase.Patient.dto;
+namespace Velum.Application.UseCase.Patient.Create.dto;
 
 public class CreatePatientResponseDto
 {

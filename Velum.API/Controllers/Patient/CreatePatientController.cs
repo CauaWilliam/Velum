@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velum.Application.Interfaces.UseCases.Patient;
-using Velum.Application.UseCase.Patient.dto;
+using Velum.Application.UseCase.Patient.Create.dto;
 using Velum.Domain.Entities;
 
 namespace Velum.Controllers.Patient;

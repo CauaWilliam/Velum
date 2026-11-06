@@ -10,14 +10,14 @@ using Velum.Domain.Interfaces.Repository;
 
 namespace Velum.Application.UseCase.Auth.Refresh;
 
-public class CaregiverConsumerRefreshTokenUseCase(
-IValidator<RefreshTokenDto> _validator,
-ITokenManager _tokenManager,
-ICaregiverRefreshTokenRepository _caregiverRefreshTokenRepository,
-ICaregiverRepository _caregiverRepository,
-IConfiguration _configuration
+public class CaregiverRefreshTokenUseCase(
+    IValidator<RefreshTokenDto> _validator,
+    ITokenManager _tokenManager,
+    ICaregiverRefreshTokenRepository _caregiverRefreshTokenRepository,
+    ICaregiverRepository _caregiverRepository,
+    IConfiguration _configuration
 ) 
-: ICaregiverRefreshTokenUseCase
+    : ICaregiverRefreshTokenUseCase
 {
     public async Task<LoginResponseDto> RefreshAsync(RefreshTokenDto data)
     {

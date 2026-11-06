@@ -1,5 +1,4 @@
-using Velum.Application.UseCase.Patient.dto;
-using Velum.Domain.Entities;
+using Velum.Application.UseCase.Patient.Create.dto;
 
 namespace Velum.Application.Interfaces.UseCases.Patient;
 

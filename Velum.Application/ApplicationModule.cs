@@ -11,8 +11,10 @@ using Velum.Application.UseCase.Caregiver;
 using Velum.Application.UseCase.Caregiver.dto.Create;
 using Velum.Application.UseCase.User;
 using Velum.Application.UseCase.Consumer.dto.create;
-using Velum.Application.UseCase.Patient;
-using Velum.Application.UseCase.Patient.dto;
+using Velum.Application.UseCase.Patient.Create.dto;
+using Velum.Application.UseCases.Patient;
+using Velum.Application.UseCases.Patient.Create;
+using Velum.Application.UseCases.Patient.dto.SetCaregiver;
 
 namespace Velum.Application;
 
@@ -28,10 +30,12 @@ public static class ApplicationModule
         services.AddScoped<IConsumerLoginUseCase, ConsumerLoginUseCase>();
         services.AddScoped<ICaregiverLoginUseCase, CaregiverLoginUseCase>();
         services.AddScoped<IConsumerRefreshTokenUseCase, ConsumerRefreshTokenUseCase>();
-        services.AddScoped<ICaregiverRefreshTokenUseCase, CaregiverConsumerRefreshTokenUseCase>();
+        services.AddScoped<ICaregiverRefreshTokenUseCase, CaregiverRefreshTokenUseCase>();
         services.AddScoped<IValidator<RefreshTokenDto>, RefreshTokenDtoValidator>();
-        services.AddScoped<ICreatePatientUseCase, CreateCreatePatientUseCase>();
+        services.AddScoped<ICreatePatientUseCase, CreatePatientUseCase>();
         services.AddScoped<IValidator<CreatePatientDto>, CreatePatientDtoValidator>();
+        services.AddScoped<ISetCaregiverUseCase, SetCaregiverUseCase>();
+        services.AddScoped<IValidator<SetCaregiverDto>, SetCaregiverDtoValidator>();
         return services;
     }
 }

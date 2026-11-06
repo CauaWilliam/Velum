@@ -1,0 +1,31 @@
+{
+  "id" : "fdb0b3ac-1768-4355-85f8-1274cee553c6",
+  "title" : "[Agent] Leia o arquivo Velum.sln e diga quais são os projeto...",
+  "createdAt" : 1793762779442,
+  "updatedAt" : 1793763031197,
+  "messages" : [ {
+    "role" : "USER",
+    "content" : "[Agent] Leia o arquivo Velum.sln e diga quais são os projetos listados nele",
+    "timestamp" : 1793762798300
+  }, {
+    "role" : "ASSISTANT",
+    "content" : "Discovering relevant files...\nGenerating plan...\nOs projetos listados no arquivo Velum.sln são:\n\n- Velum.API\n- Velum.Domain\n- Velum.Infra\n- Velum.Application\n- Velum.Tests",
+    "timestamp" : 1793762800988
+  }, {
+    "role" : "USER",
+    "content" : "[Agent] Agora abra o projeto Velum.Tests e indo na pasta UseCase, no arquivo AuthUseCase, pode me dizer qual foi o nome do ulttimo teste que eu escrevi?",
+    "timestamp" : 1793762901471
+  }, {
+    "role" : "ASSISTANT",
+    "content" : "Discovering relevant files...\nGenerating plan...\nO último teste escrito no arquivo AuthUseCase pode ser identificado pelo nome do método que termina com 'Test'.",
+    "timestamp" : 1793762904005
+  }, {
+    "role" : "USER",
+    "content" : "[Agent] Qual o nome do arquivo em que estou aberto nesse momento?",
+    "timestamp" : 1793763030571
+  }, {
+    "role" : "ASSISTANT",
+    "content" : "Discovering relevant files...\nGenerating plan...\nO nome do arquivo atualmente aberto é 'Main.java'.",
+    "timestamp" : 1793763031197
+  } ]
+}

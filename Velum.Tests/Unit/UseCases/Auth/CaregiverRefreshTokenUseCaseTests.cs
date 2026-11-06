@@ -1,0 +1,210 @@
+using FluentAssertions;
+using FluentValidation;
+using FluentValidation.Results;
+using Microsoft.Extensions.Configuration;
+using Moq;
+using Velum.Application.Functions.Errors;
+using Velum.Application.Interfaces;
+using Velum.Application.UseCase.Auth.Refresh;
+using Velum.Application.UseCase.Auth.Refresh.dto;
+using Velum.Domain.Entities;
+using Velum.Domain.Interfaces;
+using Velum.Domain.Interfaces.Repository;
+using Velum.Tests.Unit.Common;
+
+namespace Velum.Tests.Unit.UseCases.Auth;
+
+public class CaregiverRefreshTokenUseCaseTests
+{
+    private readonly Mock<IValidator<RefreshTokenDto>> _validatorMock = new();
+    private readonly Mock<ITokenManager> _tokenManagerMock = new();
+    private readonly Mock<ICaregiverRefreshTokenRepository> _caregiverRefreshTokenRepositoryMock = new();
+    private readonly Mock<ICaregiverRepository> _caregiverRepositoryMock = new();
+    private readonly IConfiguration _configuration = TestConfigurationFactory.Create();
+
+    private CaregiverRefreshTokenUseCase CreateSut()
+    {
+        return new CaregiverRefreshTokenUseCase(
+            _validatorMock.Object,
+            _tokenManagerMock.Object,
+            _caregiverRefreshTokenRepositoryMock.Object,
+            _caregiverRepositoryMock.Object,
+            _configuration
+        );
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldReturnNewTokens_WhenCurrentTokenIsValid()
+    {
+        // Arrange
+        var dto = new RefreshTokenDto { RefreshToken = "valid_caregiver_refresh_token" };
+        const string currentHash = "hashed_caregiver_token";
+
+        var caregiver = new CaregiverEntity("Caregiver", "caregiver@example.com", Guid.NewGuid(), "hash", Role.Caregiver);
+        var storedToken = new CaregiverRefreshTokenEntity(caregiver.Id!.Value, currentHash, 7);
+
+        _validatorMock
+            .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult());
+
+        _tokenManagerMock
+            .Setup(t => t.HashToken(dto.RefreshToken))
+            .Returns(currentHash);
+
+        _caregiverRefreshTokenRepositoryMock
+            .Setup(r => r.FindByHashAsync(currentHash))
+            .ReturnsAsync(storedToken);
+
+        _caregiverRepositoryMock
+            .Setup(r => r.FindByIdAsync(storedToken.CaregiverId))
+            .ReturnsAsync(caregiver);
+
+        _tokenManagerMock
+            .Setup(t => t.GenerateRefreshToken())
+            .Returns("new_caregiver_refresh_token");
+
+        _tokenManagerMock
+            .Setup(t => t.HashToken("new_caregiver_refresh_token"))
+            .Returns("new_caregiver_hashed_token");
+
+        _tokenManagerMock
+            .Setup(t => t.GenerateToken(caregiver))
+            .Returns("new_caregiver_access_token");
+
+        _caregiverRefreshTokenRepositoryMock
+            .Setup(r => r.RotateAsync(It.IsAny<CaregiverRefreshTokenEntity>(), It.IsAny<CaregiverRefreshTokenEntity>()))
+            .Returns(Task.CompletedTask);
+
+        var sut = CreateSut();
+
+        // Act
+        var result = await sut.RefreshAsync(dto);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.acessToken.Should().Be("new_caregiver_access_token");
+        result.refreshToken.Should().Be("new_caregiver_refresh_token");
+
+        storedToken.IsRevoked.Should().BeTrue();
+        _caregiverRefreshTokenRepositoryMock.Verify(r => r.RotateAsync(
+            storedToken,
+            It.Is<CaregiverRefreshTokenEntity>(t => t.CaregiverId == caregiver.Id && t.TokenHash == "new_caregiver_hashed_token")
+        ), Times.Once);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldThrowValidationException_WhenDtoIsInvalid()
+    {
+        // Arrange
+        var dto = new RefreshTokenDto { RefreshToken = string.Empty };
+        var validationFailures = new[] { new ValidationFailure("RefreshToken", "Token é obrigatório") };
+
+        _validatorMock
+            .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult(validationFailures));
+
+        var sut = CreateSut();
+
+        // Act
+        var act = () => sut.RefreshAsync(dto);
+
+        // Assert
+        await act.Should().ThrowAsync<ValidationException>();
+        _caregiverRefreshTokenRepositoryMock.Verify(r => r.FindByHashAsync(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldThrowRefreshTokenIsInvalid_WhenStoredTokenNotFound()
+    {
+        // Arrange
+        var dto = new RefreshTokenDto { RefreshToken = "unknown_token" };
+
+        _validatorMock
+            .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult());
+
+        _tokenManagerMock
+            .Setup(t => t.HashToken(dto.RefreshToken))
+            .Returns("unknown_hash");
+
+        _caregiverRefreshTokenRepositoryMock
+            .Setup(r => r.FindByHashAsync("unknown_hash"))
+            .ReturnsAsync((CaregiverRefreshTokenEntity)null!);
+
+        var sut = CreateSut();
+
+        // Act
+        var act = () => sut.RefreshAsync(dto);
+
+        // Assert
+        await act.Should().ThrowAsync<RefreshTokenIsInvalid>();
+        _caregiverRepositoryMock.Verify(r => r.FindByIdAsync(It.IsAny<Guid>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldThrowRefreshTokenIsInvalid_WhenStoredTokenIsRevoked()
+    {
+        // Arrange
+        var dto = new RefreshTokenDto { RefreshToken = "revoked_token" };
+        const string currentHash = "revoked_hash";
+
+        var storedToken = new CaregiverRefreshTokenEntity(Guid.NewGuid(), currentHash, 7);
+        storedToken.Revoke();
+
+        _validatorMock
+            .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult());
+
+        _tokenManagerMock
+            .Setup(t => t.HashToken(dto.RefreshToken))
+            .Returns(currentHash);
+
+        _caregiverRefreshTokenRepositoryMock
+            .Setup(r => r.FindByHashAsync(currentHash))
+            .ReturnsAsync(storedToken);
+
+        var sut = CreateSut();
+
+        // Act
+        var act = () => sut.RefreshAsync(dto);
+
+        // Assert
+        await act.Should().ThrowAsync<RefreshTokenIsInvalid>();
+        _caregiverRepositoryMock.Verify(r => r.FindByIdAsync(It.IsAny<Guid>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldThrowRefreshTokenIsInvalid_WhenCaregiverNotFound()
+    {
+        // Arrange
+        var dto = new RefreshTokenDto { RefreshToken = "valid_token" };
+        const string currentHash = "valid_hash";
+
+        var storedToken = new CaregiverRefreshTokenEntity(Guid.NewGuid(), currentHash, 7);
+
+        _validatorMock
+            .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult());
+
+        _tokenManagerMock
+            .Setup(t => t.HashToken(dto.RefreshToken))
+            .Returns(currentHash);
+
+        _caregiverRefreshTokenRepositoryMock
+            .Setup(r => r.FindByHashAsync(currentHash))
+            .ReturnsAsync(storedToken);
+
+        _caregiverRepositoryMock
+            .Setup(r => r.FindByIdAsync(storedToken.CaregiverId))
+            .ReturnsAsync((CaregiverEntity)null!);
+
+        var sut = CreateSut();
+
+        // Act
+        var act = () => sut.RefreshAsync(dto);
+
+        // Assert
+        await act.Should().ThrowAsync<RefreshTokenIsInvalid>();
+        _caregiverRefreshTokenRepositoryMock.Verify(r => r.RotateAsync(It.IsAny<CaregiverRefreshTokenEntity>(), It.IsAny<CaregiverRefreshTokenEntity>()), Times.Never);
+    }
+}

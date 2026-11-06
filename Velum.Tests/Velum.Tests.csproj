@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
@@ -22,9 +22,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Velum.API\Velum.API.csproj" />
       <ProjectReference Include="..\Velum.Application\Velum.Application.csproj" />
-      <ProjectReference Include="..\Velum.Infra\Velum.Infra.csproj" />
+      <ProjectReference Include="..\Velum.Domain\Velum.Domain.csproj" />
     </ItemGroup>
 
 </Project>
