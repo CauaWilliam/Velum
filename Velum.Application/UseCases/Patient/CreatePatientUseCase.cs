@@ -1,12 +1,12 @@
 using FluentValidation;
 using Velum.Application.Interfaces.UseCases.Patient;
-using Velum.Application.UseCase.Patient.dto;
+using Velum.Application.UseCase.Patient.Create.dto;
 using Velum.Domain.Entities;
 using Velum.Domain.Interfaces.Repository;
 
-namespace Velum.Application.UseCase.Patient;
+namespace Velum.Application.UseCases.Patient.Create;
 
-public class CreateCreatePatientUseCase(
+public class CreatePatientUseCase(
 IValidator<CreatePatientDto> _validator,
 IConsumerRepository _consumerRepository,
 IPatientRepository _patientRepository
