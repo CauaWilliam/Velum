@@ -12,8 +12,8 @@ using Velum.Infra.DataBase;
 namespace Velum.Infra.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261030145245_AddMissingRowsOnPatientTable")]
-    partial class AddMissingRowsOnPatientTable
+    [Migration("20261109230758_InitialMigration")]
+    partial class InitialMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -49,9 +49,8 @@ namespace Velum.Infra.Migrations
                     b.Property<Guid>("ConsumerId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("CreatedAt")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -65,9 +64,8 @@ namespace Velum.Infra.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("UpdatedAt")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("UserRole")
                         .IsRequired()
@@ -137,7 +135,7 @@ namespace Velum.Infra.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("Commitiments");
+                    b.ToTable("Commitiments", (string)null);
                 });
 
             modelBuilder.Entity("Velum.Domain.Entities.ConsumerEntity", b =>
@@ -254,7 +252,6 @@ namespace Velum.Infra.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Observations")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTimeOffset>("UpdatedAt")

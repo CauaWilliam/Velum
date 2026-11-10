@@ -6,7 +6,7 @@ using Velum.Application.UseCase.Auth.Login.dto;
 namespace Velum.Controllers.Auth;
 
 [Route("/api")]
-[Tags("Authentication")]
+[Tags("consumer-authentication")]
 [ApiController]
 public class ConsumerLogin(IConsumerLoginUseCase consumerLoginUseCase) : Controller
 {

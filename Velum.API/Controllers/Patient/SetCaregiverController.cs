@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velum.Application.Interfaces.UseCases.Patient;
 using Velum.Application.UseCases.Patient;
@@ -18,7 +19,13 @@ public class SetCaregiverController(ISetCaregiverUseCase _useCase) : Controller
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> HandleAsync(SetCaregiverDto data)
     {
-        var response = await _useCase.HandleAsync(data);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!Guid.TryParse(userId, out var userGuid))
+        {
+            throw new InvalidOperationException("O ID do usuário é inválido.");
+        }
+        
+        var response = await _useCase.HandleAsync(data, userGuid);
         return Ok(response);
     }
 }

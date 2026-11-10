@@ -8,6 +8,7 @@ public class CommitmentConfiguration : IEntityTypeConfiguration<CommitmentEntity
 {
     public void Configure(EntityTypeBuilder<CommitmentEntity> builder)
     {
+        builder.ToTable("Commitiments");
         builder.HasKey(c => c.Id);
         builder.Property(c => c.Name)
             .IsRequired()

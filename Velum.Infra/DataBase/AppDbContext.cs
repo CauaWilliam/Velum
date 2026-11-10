@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Velum.Domain.Entities;
 
 namespace Velum.Infra.DataBase;
@@ -11,7 +11,7 @@ public class AppDbContext : DbContext
     public DbSet<ConsumerRefreshTokenEntity> ConsumersRefreshTokens { get; set; }
     public DbSet<CaregiverEntity> Caregivers { get; set; }
     public DbSet<MedicationEntity> Medications { get; set; }
-    public DbSet<CommitmentEntity> Commitiments { get; set; }
+    public DbSet<CommitmentEntity> Commitments { get; set; }
     public DbSet<CaregiverRefreshTokenEntity> CaregiversRefreshTokens { get; set; }
     public DbSet<PatientEntity> Patients { get; set; }
 

@@ -11,7 +11,6 @@ using Velum.Domain.Entities;
 using Velum.Domain.Interfaces;
 using Velum.Domain.Interfaces.Repository;
 using Velum.Tests.Unit.Common;
-using ComponentValidationException = System.ComponentModel.DataAnnotations.ValidationException;
 
 namespace Velum.Tests.Unit.UseCases.Auth;
 
@@ -74,8 +73,8 @@ public class CaregiverLoginUseCaseTests
 
         // Assert
         result.Should().NotBeNull();
-        result.acessToken.Should().Be("caregiver_access_token");
-        result.refreshToken.Should().Be("caregiver_refresh_token");
+        result.AccessToken.Should().Be("caregiver_access_token");
+        result.RefreshToken.Should().Be("caregiver_refresh_token");
 
         _validatorMock.Verify(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()), Times.Once);
         _caregiverRepositoryMock.Verify(r => r.FindByEmailAsync(dto.Email), Times.Once);
@@ -104,7 +103,7 @@ public class CaregiverLoginUseCaseTests
         var act = () => sut.LoginAsync(dto);
 
         // Assert
-        await act.Should().ThrowAsync<ComponentValidationException>();
+        await act.Should().ThrowAsync<ValidationException>();
         _caregiverRepositoryMock.Verify(r => r.FindByEmailAsync(It.IsAny<string>()), Times.Never);
         _caregiverRefreshTokenRepositoryMock.Verify(r => r.CreateAsync(It.IsAny<CaregiverRefreshTokenEntity>()), Times.Never);
     }

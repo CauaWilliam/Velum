@@ -82,8 +82,8 @@ public class CaregiverRefreshTokenUseCaseTests
 
         // Assert
         result.Should().NotBeNull();
-        result.acessToken.Should().Be("new_caregiver_access_token");
-        result.refreshToken.Should().Be("new_caregiver_refresh_token");
+        result.AccessToken.Should().Be("new_caregiver_access_token");
+        result.RefreshToken.Should().Be("new_caregiver_refresh_token");
 
         storedToken.IsRevoked.Should().BeTrue();
         _caregiverRefreshTokenRepositoryMock.Verify(r => r.RotateAsync(

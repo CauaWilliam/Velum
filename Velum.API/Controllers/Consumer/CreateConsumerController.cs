@@ -3,10 +3,10 @@ using Velum.Application.Interfaces.UseCases.Users;
 using Velum.Application.UseCase.Consumer.dto.create;
 using Velum.Domain.Entities;
 
-namespace Velum.Controllers.User;
+namespace Velum.Controllers.Consumer;
 
 [Route("/api")]
-[Tags("user")]
+[Tags("Consumer")]
 [ApiController]
 public class CreateConsumerController(ICreateConsumerUseCase createConsumerUseCase) : Controller
 {

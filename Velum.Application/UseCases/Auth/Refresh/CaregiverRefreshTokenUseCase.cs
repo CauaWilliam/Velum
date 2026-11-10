@@ -16,8 +16,7 @@ public class CaregiverRefreshTokenUseCase(
     ICaregiverRefreshTokenRepository _caregiverRefreshTokenRepository,
     ICaregiverRepository _caregiverRepository,
     IConfiguration _configuration
-) 
-    : ICaregiverRefreshTokenUseCase
+) : ICaregiverRefreshTokenUseCase
 {
     public async Task<LoginResponseDto> RefreshAsync(RefreshTokenDto data)
     {
@@ -29,13 +28,12 @@ public class CaregiverRefreshTokenUseCase(
 
         if (storedToken is null || !storedToken.IsValid()) throw new RefreshTokenIsInvalid();
         
-        var caregiverId =  storedToken.CaregiverId;
         var user = await _caregiverRepository.FindByIdAsync(storedToken.CaregiverId);
         if (user is null) throw new RefreshTokenIsInvalid();
 
         var refreshToken = _tokenManager.GenerateRefreshToken();
         var newHash = _tokenManager.HashToken(refreshToken);
-        var acessToken = _tokenManager.GenerateToken(user);
+        var accessToken = _tokenManager.GenerateToken(user);
         
         var expiresInDays = _configuration.GetValue<int>("JwtSettings:RefreshTokenExpirationInDays");
 
@@ -48,10 +46,10 @@ public class CaregiverRefreshTokenUseCase(
 
         await _caregiverRefreshTokenRepository.RotateAsync(storedToken, newStoredToken);
 
-        return new LoginResponseDto()
+        return new LoginResponseDto
         {
-            acessToken = acessToken,
-            refreshToken = refreshToken,
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
         };
     }
 }

@@ -29,14 +29,15 @@ public class SetCaregiverUseCaseTests
     public async Task HandleAsync_ShouldAssociateCaregiverAndReturnResponse_WhenValid()
     {
         // Arrange
+        var consumerId = Guid.NewGuid();
         var caregiverId = Guid.NewGuid();
-        var patient = new PatientEntity("Paciente", Guid.NewGuid(), "Obs");
-        var caregiver = new CaregiverEntity("Cuidador", "cuidador@example.com", Guid.NewGuid(), "hash", Role.Caregiver)
+        var patient = new PatientEntity("Paciente", consumerId, "Obs");
+        var caregiver = new CaregiverEntity("Cuidador", "cuidador@example.com", consumerId, "hash", Role.Caregiver)
         {
             Id = caregiverId,
         };
 
-        var dto = new SetCaregiverDto { PatientId = patient.Id, CaregiverId = caregiverId};
+        var dto = new SetCaregiverDto { PatientId = patient.Id, CaregiverId = caregiverId };
 
         _validatorMock
             .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
@@ -51,13 +52,17 @@ public class SetCaregiverUseCaseTests
             .ReturnsAsync(caregiver);
 
         _patientRepositoryMock
+            .Setup(r => r.ConsumerIdIsValid(consumerId))
+            .ReturnsAsync(true);
+
+        _patientRepositoryMock
             .Setup(r => r.AddCaregiverAsync(patient, caregiver))
             .Returns(Task.CompletedTask);
 
         var sut = CreateSut();
 
         // Act
-        var result = await sut.HandleAsync(dto);
+        var result = await sut.HandleAsync(dto, consumerId);
 
         // Assert
         result.Should().NotBeNull();
@@ -69,6 +74,7 @@ public class SetCaregiverUseCaseTests
         _validatorMock.Verify(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()), Times.Once);
         _patientRepositoryMock.Verify(r => r.FindByIdAsync(patient.Id), Times.Once);
         _caregiverRepositoryMock.Verify(r => r.GetByIdAsync(caregiverId), Times.Once);
+        _patientRepositoryMock.Verify(r => r.ConsumerIdIsValid(consumerId), Times.Once);
         _patientRepositoryMock.Verify(r => r.AddCaregiverAsync(patient, caregiver), Times.Once);
     }
 
@@ -76,6 +82,7 @@ public class SetCaregiverUseCaseTests
     public async Task HandleAsync_ShouldThrowValidationException_WhenDtoIsInvalid()
     {
         // Arrange
+        var consumerId = Guid.NewGuid();
         var dto = new SetCaregiverDto { PatientId = Guid.Empty, CaregiverId = Guid.Empty };
         var validationFailures = new[] { new ValidationFailure("PatientId", "Invalid PatientId") };
 
@@ -86,7 +93,7 @@ public class SetCaregiverUseCaseTests
         var sut = CreateSut();
 
         // Act
-        var act = () => sut.HandleAsync(dto);
+        var act = () => sut.HandleAsync(dto, consumerId);
 
         // Assert
         await act.Should().ThrowAsync<ValidationException>();
@@ -98,9 +105,10 @@ public class SetCaregiverUseCaseTests
     public async Task HandleAsync_ShouldThrowUserNotFound_WhenCaregiverIsNull()
     {
         // Arrange
+        var consumerId = Guid.NewGuid();
         var caregiverId = Guid.NewGuid();
 
-        var patient = new PatientEntity("Paciente", Guid.NewGuid(), "Obs");
+        var patient = new PatientEntity("Paciente", consumerId, "Obs");
         var dto = new SetCaregiverDto { PatientId = patient.Id, CaregiverId = caregiverId };
 
         _validatorMock
@@ -118,7 +126,41 @@ public class SetCaregiverUseCaseTests
         var sut = CreateSut();
 
         // Act
-        var act = () => sut.HandleAsync(dto);
+        var act = () => sut.HandleAsync(dto, consumerId);
+
+        // Assert
+        await act.Should().ThrowAsync<UserNotFound>();
+        _patientRepositoryMock.Verify(r => r.AddCaregiverAsync(It.IsAny<PatientEntity>(), It.IsAny<CaregiverEntity>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldThrowUserNotFound_WhenPatientIsNull()
+    {
+        // Arrange
+        var consumerId = Guid.NewGuid();
+        var caregiverId = Guid.NewGuid();
+        var caregiver = new CaregiverEntity("Cuidador", "cuidador@example.com", consumerId, "hash", Role.Caregiver)
+        {
+            Id = caregiverId
+        };
+        var dto = new SetCaregiverDto { PatientId = Guid.NewGuid(), CaregiverId = caregiverId };
+
+        _validatorMock
+            .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult());
+
+        _patientRepositoryMock
+            .Setup(r => r.FindByIdAsync(dto.PatientId))
+            .ReturnsAsync((PatientEntity)null!);
+
+        _caregiverRepositoryMock
+            .Setup(r => r.GetByIdAsync(caregiverId))
+            .ReturnsAsync(caregiver);
+
+        var sut = CreateSut();
+
+        // Act
+        var act = () => sut.HandleAsync(dto, consumerId);
 
         // Assert
         await act.Should().ThrowAsync<UserNotFound>();
@@ -129,10 +171,11 @@ public class SetCaregiverUseCaseTests
     public async Task HandleAsync_ShouldThrowException_WhenCaregiverAlreadyAssociatedWithPatient()
     {
         // Arrange
+        var consumerId = Guid.NewGuid();
         var caregiverId = Guid.NewGuid();
 
-        var patient = new PatientEntity("Paciente", Guid.NewGuid(), "Obs");
-        var caregiver = new CaregiverEntity("Cuidador", "cuidador@example.com", Guid.NewGuid(), "hash", Role.Caregiver)
+        var patient = new PatientEntity("Paciente", consumerId, "Obs");
+        var caregiver = new CaregiverEntity("Cuidador", "cuidador@example.com", consumerId, "hash", Role.Caregiver)
         {
             Id = caregiverId
         };
@@ -154,10 +197,50 @@ public class SetCaregiverUseCaseTests
         var sut = CreateSut();
 
         // Act
-        var act = () => sut.HandleAsync(dto);
+        var act = () => sut.HandleAsync(dto, consumerId);
 
         // Assert
         await act.Should().ThrowAsync<Exception>().WithMessage("*Cuidador ja associado ao paciente*");
+        _patientRepositoryMock.Verify(r => r.AddCaregiverAsync(It.IsAny<PatientEntity>(), It.IsAny<CaregiverEntity>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldThrowException_WhenConsumerIdIsNotValid()
+    {
+        // Arrange
+        var consumerId = Guid.NewGuid();
+        var caregiverId = Guid.NewGuid();
+
+        var patient = new PatientEntity("Paciente", consumerId, "Obs");
+        var caregiver = new CaregiverEntity("Cuidador", "cuidador@example.com", consumerId, "hash", Role.Caregiver)
+        {
+            Id = caregiverId
+        };
+        var dto = new SetCaregiverDto { PatientId = patient.Id, CaregiverId = caregiverId };
+
+        _validatorMock
+            .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult());
+
+        _patientRepositoryMock
+            .Setup(r => r.FindByIdAsync(patient.Id))
+            .ReturnsAsync(patient);
+
+        _caregiverRepositoryMock
+            .Setup(r => r.GetByIdAsync(caregiverId))
+            .ReturnsAsync(caregiver);
+
+        _patientRepositoryMock
+            .Setup(r => r.ConsumerIdIsValid(consumerId))
+            .ReturnsAsync(false);
+
+        var sut = CreateSut();
+
+        // Act
+        var act = () => sut.HandleAsync(dto, consumerId);
+
+        // Assert
+        await act.Should().ThrowAsync<Exception>().WithMessage("*não pertence a você*");
         _patientRepositoryMock.Verify(r => r.AddCaregiverAsync(It.IsAny<PatientEntity>(), It.IsAny<CaregiverEntity>()), Times.Never);
     }
 }

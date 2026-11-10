@@ -5,11 +5,11 @@ using Velum.Application.Interfaces.UseCases.Users;
 using Velum.Application.UseCase.Caregiver.dto.Create;
 using Velum.Domain.Entities;
 
-namespace Velum.Controllers.User;
+namespace Velum.Controllers.Caregiver;
 
 [ApiController]
 [Route("/api")]
-[Tags("user")]
+[Tags("caregiver")]
 public class CreateCaregiverController(ICreateCaregiverUseCase _createCaregiverUseCase) : Controller
 {
     [Authorize(Roles = nameof(Role.Consumer))]

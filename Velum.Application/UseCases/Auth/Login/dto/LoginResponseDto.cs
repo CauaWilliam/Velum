@@ -1,7 +1,7 @@
-﻿namespace Velum.Application.UseCase.Auth.Login.dto;
+namespace Velum.Application.UseCase.Auth.Login.dto;
 
 public class LoginResponseDto
 {
-    public string acessToken  { get; set; }
-    public string refreshToken { get; set; }
+    public string AccessToken { get; set; } = string.Empty;
+    public string RefreshToken { get; set; } = string.Empty;
 }

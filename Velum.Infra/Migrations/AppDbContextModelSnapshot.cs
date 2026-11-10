@@ -46,9 +46,8 @@ namespace Velum.Infra.Migrations
                     b.Property<Guid>("ConsumerId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("CreatedAt")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -62,9 +61,8 @@ namespace Velum.Infra.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("UpdatedAt")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("UserRole")
                         .IsRequired()
@@ -134,7 +132,7 @@ namespace Velum.Infra.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("Commitiments");
+                    b.ToTable("Commitiments", (string)null);
                 });
 
             modelBuilder.Entity("Velum.Domain.Entities.ConsumerEntity", b =>
