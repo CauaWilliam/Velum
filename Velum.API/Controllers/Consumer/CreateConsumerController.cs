@@ -8,7 +8,7 @@ namespace Velum.Controllers.Consumer;
 [Route("/api")]
 [Tags("Consumer")]
 [ApiController]
-public class CreateConsumerController(ICreateConsumerUseCase createConsumerUseCase) : Controller
+public class CreateConsumerController(ICreateConsumerUseCase createConsumerUseCase) : ControllerBase
 {
     [HttpPost("create-consumer")]
     [ProducesResponseType(StatusCodes.Status201Created)]

@@ -9,7 +9,7 @@ namespace Velum.Controllers.Medication;
 [Route("/api")]
 [Tags("Medication")]
 [ApiController]
-public class CreateMedicationController(ICreateMedicationUseCase createMedicationUseCase) : Controller
+public class CreateMedicationController(ICreateMedicationUseCase createMedicationUseCase) : ControllerBase
 {
     [HttpPost("create-medication")]
     [Authorize]

@@ -9,7 +9,7 @@ namespace Velum.Controllers.Patient;
 [Route("/api")]
 [Tags("Patient")]
 [ApiController]
-public class CreatePatientController(ICreatePatientUseCase createPatientUseCase): Controller
+public class CreatePatientController(ICreatePatientUseCase createPatientUseCase): ControllerBase
 {
     [HttpPost("create-patient")]
     [Authorize(Roles = nameof(Role.Consumer))]

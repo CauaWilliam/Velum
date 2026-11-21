@@ -7,7 +7,7 @@ namespace Velum.Controllers.Auth;
 [Route("/api")]
 [Tags("caregiver-authentication")]
 [ApiController]
-public class CaregiverLogin(ICaregiverLoginUseCase _caregiverLoginUseCase) : Controller
+public class CaregiverLogin(ICaregiverLoginUseCase _caregiverLoginUseCase) : ControllerBase
 {
     [HttpPost("caregiver-login")]
     [ProducesResponseType(StatusCodes.Status200OK)]

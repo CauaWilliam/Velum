@@ -8,7 +8,7 @@ namespace Velum.Controllers.Auth;
 [Route("/api")]
 [Tags("consumer-authentication")]
 [ApiController]
-public class ConsumerLogin(IConsumerLoginUseCase consumerLoginUseCase) : Controller
+public class ConsumerLogin(IConsumerLoginUseCase consumerLoginUseCase) : ControllerBase
 {
     [HttpPost("consumer-login")]
     [ProducesResponseType(StatusCodes.Status200OK)]

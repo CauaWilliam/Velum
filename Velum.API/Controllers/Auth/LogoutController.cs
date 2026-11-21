@@ -7,7 +7,7 @@ namespace Velum.Controllers.Auth;
 [Route("/api")]
 [Tags("Authentication")]
 [ApiController]
-public class LogoutController(ILogoutUseCase logoutUseCase) : Controller
+public class LogoutController(ILogoutUseCase logoutUseCase) : ControllerBase
 {
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status200OK)]

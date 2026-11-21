@@ -11,7 +11,7 @@ namespace Velum.Controllers.Patient;
 [Route("/api")]
 [Tags("Patient")]
 [ApiController]
-public class SetCaregiverController(ISetCaregiverUseCase _useCase) : Controller
+public class SetCaregiverController(ISetCaregiverUseCase _useCase) : ControllerBase
 {
     [HttpPost("set-caregiver")]
     [Authorize(Roles = nameof(Role.Consumer))]

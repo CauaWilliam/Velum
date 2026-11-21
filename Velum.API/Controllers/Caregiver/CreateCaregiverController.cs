@@ -10,7 +10,7 @@ namespace Velum.Controllers.Caregiver;
 [ApiController]
 [Route("/api")]
 [Tags("caregiver")]
-public class CreateCaregiverController(ICreateCaregiverUseCase _createCaregiverUseCase) : Controller
+public class CreateCaregiverController(ICreateCaregiverUseCase _createCaregiverUseCase) : ControllerBase
 {
     [Authorize(Roles = nameof(Role.Consumer))]
     [HttpPost("create-caregiver")]

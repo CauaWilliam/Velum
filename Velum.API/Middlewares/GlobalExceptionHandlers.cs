@@ -46,6 +46,7 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
             EmailAlreadyExists => (HttpStatusCode.Conflict, "Email ja cadastrado"),
             UserNotFound => (HttpStatusCode.NotFound, "Usuario não encontrado"),
             PatientNotFound => (HttpStatusCode.NotFound, "Paciente não encontrado"),
+            MedicationNotFound => (HttpStatusCode.NotFound, "Medicação não encontrada"),
             RefreshTokenIsInvalid => (HttpStatusCode.BadRequest, "Token is invalid"),
             UserDontHavePermission => (HttpStatusCode.Forbidden, "Você não tem permissão para fazer isso"),
             RoleInvalid => (HttpStatusCode.BadRequest, "Role is invalid"),

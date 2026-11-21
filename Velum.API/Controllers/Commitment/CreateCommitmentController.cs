@@ -9,7 +9,7 @@ namespace Velum.Controllers.Commitment;
 [Route("/api")]
 [Tags("Commitment")]
 [ApiController]
-public class CreateCommitmentController(ICreateCommitmentUseCase createCommitmentUseCase) : Controller
+public class CreateCommitmentController(ICreateCommitmentUseCase createCommitmentUseCase) : ControllerBase
 {
     [HttpPost("create-commitment")]
     [Authorize]

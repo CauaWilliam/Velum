@@ -9,9 +9,7 @@ namespace Velum.Controllers.Auth;
 [Route("/api")]
 [Tags("consumer-authentication")]
 [ApiController]
-public class ConsumerRefreshTokenController(
-IConsumerRefreshTokenUseCase consumerRefreshTokenUseCase
-): Controller
+public class ConsumerRefreshTokenController(IConsumerRefreshTokenUseCase consumerRefreshTokenUseCase ): ControllerBase
 {
     [HttpPost("consumer-refresh-token")]
     [ProducesResponseType(StatusCodes.Status200OK)]

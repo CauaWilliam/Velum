@@ -7,9 +7,7 @@ namespace Velum.Controllers.Auth;
 [Route("/api")]
 [Tags("caregiver-authentication")]
 [ApiController]
-public class CaregiverRefreshTokenController(
-ICaregiverRefreshTokenUseCase _caregiverRefreshTokenUseCase
-): Controller
+public class CaregiverRefreshTokenController(ICaregiverRefreshTokenUseCase _caregiverRefreshTokenUseCase ): ControllerBase
 {
     [HttpPost("caregiver-refresh-token")]
     [ProducesResponseType(StatusCodes.Status200OK)]
