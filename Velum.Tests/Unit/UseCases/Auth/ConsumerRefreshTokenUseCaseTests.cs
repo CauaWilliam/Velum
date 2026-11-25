@@ -82,8 +82,8 @@ public class ConsumerRefreshTokenUseCaseTests
 
         // Assert
         result.Should().NotBeNull();
-        result.acessToken.Should().Be("new_access_token");
-        result.refreshToken.Should().Be("new_refresh_token");
+        result.AccessToken.Should().Be("new_access_token");
+        result.RefreshToken.Should().Be("new_refresh_token");
 
         storedToken.IsRevoked.Should().BeTrue();
         _refreshTokenRepositoryMock.Verify(r => r.RotateAsync(

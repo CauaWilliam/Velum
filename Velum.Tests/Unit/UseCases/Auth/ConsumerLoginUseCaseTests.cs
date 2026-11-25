@@ -73,8 +73,8 @@ public class ConsumerLoginUseCaseTests
 
         // Assert
         result.Should().NotBeNull();
-        result.acessToken.Should().Be("access_token_123");
-        result.refreshToken.Should().Be("refresh_token_123");
+        result.AccessToken.Should().Be("access_token_123");
+        result.RefreshToken.Should().Be("refresh_token_123");
 
         _validatorMock.Verify(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()), Times.Once);
         _consumerRepositoryMock.Verify(r => r.FindByEmailAsync(dto.Email), Times.Once);

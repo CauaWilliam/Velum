@@ -13,7 +13,7 @@ public class SetCaregiverUseCase(
     
     ): ISetCaregiverUseCase
 {
-    public async Task<SetCaregiverResponseDto> HandleAsync(SetCaregiverDto data)
+    public async Task<SetCaregiverResponseDto> HandleAsync(SetCaregiverDto data, Guid  consumerId)
     {
         var validateResult = await _validator.ValidateAsync(data);
         if (!validateResult.IsValid) throw new ValidationException(validateResult.Errors);
@@ -21,8 +21,11 @@ public class SetCaregiverUseCase(
         var patient = await _patientRepository.FindByIdAsync(data.PatientId);
         var caregiver = await _caregiverRepository.GetByIdAsync(data.CaregiverId);
 
-        if (caregiver == null || caregiver == null) throw new UserNotFound();
+        if (patient == null || caregiver == null) throw new UserNotFound();
         if(patient.Caregivers.Any(c => c.Id == caregiver.Id)) throw new Exception("Cuidador ja associado ao paciente");
+        
+        var validateRelation = await _patientRepository.ConsumerIdIsValid(consumerId);
+        if (validateRelation == false) throw new Exception("Esse usuario não pertence a você");
         
         await _patientRepository.AddCaregiverAsync(patient, caregiver);
 

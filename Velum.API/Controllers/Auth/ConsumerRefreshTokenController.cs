@@ -7,11 +7,9 @@ using Velum.Application.UseCase.Auth.Refresh.dto;
 namespace Velum.Controllers.Auth;
 
 [Route("/api")]
-[Tags("Authentication")]
+[Tags("consumer-authentication")]
 [ApiController]
-public class ConsumerRefreshTokenController(
-IConsumerRefreshTokenUseCase consumerRefreshTokenUseCase
-): Controller
+public class ConsumerRefreshTokenController(IConsumerRefreshTokenUseCase consumerRefreshTokenUseCase ): ControllerBase
 {
     [HttpPost("consumer-refresh-token")]
     [ProducesResponseType(StatusCodes.Status200OK)]

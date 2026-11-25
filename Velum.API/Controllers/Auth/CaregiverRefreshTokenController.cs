@@ -5,11 +5,9 @@ using Velum.Application.UseCase.Auth.Refresh.dto;
 namespace Velum.Controllers.Auth;
 
 [Route("/api")]
-[Tags("Authentication")]
+[Tags("caregiver-authentication")]
 [ApiController]
-public class CaregiverRefreshTokenController(
-ICaregiverRefreshTokenUseCase _caregiverRefreshTokenUseCase
-): Controller
+public class CaregiverRefreshTokenController(ICaregiverRefreshTokenUseCase _caregiverRefreshTokenUseCase ): ControllerBase
 {
     [HttpPost("caregiver-refresh-token")]
     [ProducesResponseType(StatusCodes.Status200OK)]

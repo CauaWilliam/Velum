@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Velum.Application.Interfaces;
@@ -24,6 +24,8 @@ public static class InfraModule
         services.AddScoped<ITokenManager, TokenManager>();
         services.AddScoped<ICaregiverRefreshTokenRepository, CaregiverRefreshTokenRepository>();
         services.AddScoped<IPatientRepository, PatientRepository>();
+        services.AddScoped<IMedicationRepository, MedicationRepository>();
+        services.AddScoped<ICommitmentRepository, CommitmentRepository>();
         return services;
     }
 }

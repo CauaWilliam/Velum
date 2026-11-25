@@ -10,25 +10,32 @@ public class CaregiverRepository(AppDbContext _dbContext) : ICaregiverRepository
     public async Task<Guid> CreateAsync(CaregiverEntity caregiver)
     {
         var response = await _dbContext.Caregivers.AddAsync(caregiver);
-        await  _dbContext.SaveChangesAsync();
-        return response.Entity.Id ??  Guid.Empty;
+        await _dbContext.SaveChangesAsync();
+        return response.Entity.Id ?? Guid.Empty;
     }
 
     public async Task<CaregiverEntity> GetByIdAsync(Guid id)
     {
         var response = await _dbContext.Caregivers.FirstOrDefaultAsync(c => c.Id == id);
-        return response;
+        return response!;
     }
 
-    public async Task<CaregiverEntity> FindByEmailAsync(string email)
+    public async Task<CaregiverEntity?> FindByEmailAsync(string email)
     {
-        var response = await _dbContext.Caregivers.FirstOrDefaultAsync(c => c.Email == email);
-        return response;
+        return await _dbContext.Caregivers.FirstOrDefaultAsync(c => c.Email == email);
     }
 
-    public async Task<CaregiverEntity> FindByIdAsync(Guid id)
+    public async Task<CaregiverEntity?> FindByIdAsync(Guid id)
     {
-        var response = await _dbContext.Caregivers.FirstOrDefaultAsync(c => c.Id == id);
-        return response;
+        return await _dbContext.Caregivers.FirstOrDefaultAsync(c => c.Id == id);
+    }
+
+    public async Task<IReadOnlyList<CaregiverEntity>> GetByConsumerIdAsync(Guid consumerId)
+    {
+        return await _dbContext.Caregivers
+            .AsNoTracking()
+            .Where(c => c.ConsumerId == consumerId)
+            .OrderBy(c => c.Name)
+            .ToListAsync();
     }
 }

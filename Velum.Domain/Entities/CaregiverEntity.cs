@@ -10,8 +10,8 @@ public class CaregiverEntity : IUser
     public Guid ConsumerId { get; set; }
     public ConsumerEntity Consumer { get; set; } = null;
     public string PasswordHash { get; set; }
-    public string CreatedAt { get; set; }
-    public string UpdatedAt { get; set; }
+    public DateTimeOffset? CreatedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
     public Role? UserRole { get; set; } 
     public ICollection<PatientEntity> Patients { get; private set; } = new List<PatientEntity>();
     
@@ -25,12 +25,12 @@ public class CaregiverEntity : IUser
         ConsumerId = consumerId;
         PasswordHash = passwordHash;
         UserRole = role;
-        CreatedAt = DateTime.UtcNow.ToString("O");
-        UpdatedAt = DateTime.UtcNow.ToString("O");
+        CreatedAt = DateTimeOffset.UtcNow;
+        UpdatedAt = DateTimeOffset.UtcNow;
     }
 
-    public string Update()
+    public DateTimeOffset? Update()
     {
-        return UpdatedAt = DateTime.UtcNow.ToString("O");
+        return UpdatedAt = DateTimeOffset.UtcNow;
     }
 }

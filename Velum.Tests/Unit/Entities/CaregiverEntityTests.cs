@@ -26,8 +26,8 @@ public class CaregiverEntityTests
         caregiver.ConsumerId.Should().Be(expectedConsumerId);
         caregiver.PasswordHash.Should().Be(expectedPasswordHash);
         caregiver.UserRole.Should().Be(expectedRole);
-        caregiver.CreatedAt.Should().NotBeNullOrWhiteSpace();
-        caregiver.UpdatedAt.Should().NotBeNullOrWhiteSpace();
+        caregiver.CreatedAt.Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromSeconds(2));
+        caregiver.UpdatedAt.Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromSeconds(2));
         caregiver.Patients.Should().NotBeNull().And.BeEmpty();
     }
 
@@ -52,12 +52,14 @@ public class CaregiverEntityTests
     {
         // Arrange
         var caregiver = new CaregiverEntity("Caregiver", "caregiver@test.com", Guid.NewGuid(), "hash", Role.Caregiver);
+        var initialUpdatedAt = caregiver.UpdatedAt;
 
         // Act
         var updated = caregiver.Update();
 
         // Assert
-        updated.Should().NotBeNullOrWhiteSpace();
+        updated.Should().NotBeNull();
         caregiver.UpdatedAt.Should().Be(updated);
+        caregiver.UpdatedAt.Should().BeOnOrAfter(initialUpdatedAt!.Value);
     }
 }

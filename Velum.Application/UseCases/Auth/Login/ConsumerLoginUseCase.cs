@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Velum.Application.Functions.Errors;
 using Velum.Application.Interfaces;
@@ -17,7 +17,7 @@ public class ConsumerLoginUseCase(
     IPasswordHasher _passwordHasher,
     IConfiguration _configuration,
     IConsumerRefreshTokenRepository consumerRefreshTokenRepository
-    ): IConsumerLoginUseCase
+) : IConsumerLoginUseCase
 {
     public async Task<LoginResponseDto> LoginAsync(LoginDto data)
     {
@@ -27,27 +27,27 @@ public class ConsumerLoginUseCase(
         var userFound = await consumerRepository.FindByEmailAsync(data.Email);
         if (userFound == null) throw new CredentialsAreInvalid();
 
-        var passwordReader = _passwordHasher.VerifyHashedPassword(data.Password, userFound.PasswordHash);
-        if (!passwordReader) throw new CredentialsAreInvalid();
+        var isPasswordValid = _passwordHasher.VerifyHashedPassword(data.Password, userFound.PasswordHash);
+        if (!isPasswordValid) throw new CredentialsAreInvalid();
         
-        var acessToken = _tokenManager.GenerateToken(userFound);
+        var accessToken = _tokenManager.GenerateToken(userFound);
         var refreshToken = _tokenManager.GenerateRefreshToken();
 
-        var refreshTokenhash = _tokenManager.HashToken(refreshToken);
+        var refreshTokenHash = _tokenManager.HashToken(refreshToken);
         var expiresInDays = _configuration.GetValue<int>("JwtSettings:RefreshTokenExpirationInDays");
 
         var newStoredToken = new ConsumerRefreshTokenEntity(
-            userFound.Id ??  Guid.Empty,
-            refreshTokenhash,
+            userFound.Id ?? Guid.Empty,
+            refreshTokenHash,
             expiresInDays
         );
         
         await consumerRefreshTokenRepository.CreateAsync(newStoredToken);
         
-        return new LoginResponseDto()
+        return new LoginResponseDto
         {
-            acessToken = acessToken,
-            refreshToken =  refreshToken
+            AccessToken = accessToken,
+            RefreshToken = refreshToken
         };
     }
 }

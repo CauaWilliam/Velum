@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Velum.Application.Functions.Errors;
 using Velum.Application.Interfaces.UseCases.Users;
 using Velum.Application.UseCase.Consumer.dto.create;
@@ -16,8 +16,8 @@ public class CreateConsumerUseCase(
 {
     public async Task<Guid> HandleAsync(CreateConsumerDto data, string role)
     {
-        var validateReuslt = await _validator.ValidateAsync(data);
-        if (!validateReuslt.IsValid) throw new ValidationException(validateReuslt.Errors);
+        var validateResult = await _validator.ValidateAsync(data);
+        if (!validateResult.IsValid) throw new ValidationException(validateResult.Errors);
         
         var userExist = await consumerRepository.FindByEmailAsync(data.Email);
         if (userExist != null) throw new EmailAlreadyExists();
@@ -30,6 +30,3 @@ public class CreateConsumerUseCase(
         return await consumerRepository.CreateAsync(response);
     }
 }
-
-
-

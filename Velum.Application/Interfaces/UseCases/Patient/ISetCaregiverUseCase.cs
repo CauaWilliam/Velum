@@ -4,5 +4,5 @@ namespace Velum.Application.Interfaces.UseCases.Patient;
 
 public interface ISetCaregiverUseCase
 {
-    public Task<SetCaregiverResponseDto> HandleAsync(SetCaregiverDto data);
+    public Task<SetCaregiverResponseDto> HandleAsync(SetCaregiverDto data, Guid consumerId);
 }

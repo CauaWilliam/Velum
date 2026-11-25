@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Velum.Application.Functions.Errors;
 using Velum.Application.Interfaces;
@@ -26,14 +26,14 @@ public class ConsumerRefreshTokenUseCase(
         var currentHash = _tokenManager.HashToken(data.RefreshToken);
         var storedToken = await consumerRefreshTokenRepository.FindByHashAsync(currentHash);
         
-        if(storedToken is null || !storedToken.IsValid()) throw  new RefreshTokenIsInvalid();
+        if (storedToken is null || !storedToken.IsValid()) throw new RefreshTokenIsInvalid();
         
-        var user =  await consumerRepository.FindByIdAsync(storedToken.UserId);
+        var user = await consumerRepository.FindByIdAsync(storedToken.UserId);
         if (user is null) throw new RefreshTokenIsInvalid();
 
         var refreshToken = _tokenManager.GenerateRefreshToken();
         var newHash = _tokenManager.HashToken(refreshToken);
-        var acessToken = _tokenManager.GenerateToken(user);
+        var accessToken = _tokenManager.GenerateToken(user);
         
         var expiresInDays = _configuration.GetValue<int>("JwtSettings:RefreshTokenExpirationInDays");
 
@@ -47,10 +47,10 @@ public class ConsumerRefreshTokenUseCase(
         
         await consumerRefreshTokenRepository.RotateAsync(storedToken, newStoredToken);
         
-        return new LoginResponseDto()
+        return new LoginResponseDto
         {
-            acessToken = acessToken,
-            refreshToken = refreshToken,
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
         };
     }
 }
