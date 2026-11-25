@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Velum.Application.Interfaces.UseCases.Users;
 using Velum.Application.UseCase.Caregiver.dto.Create;
 using Velum.Domain.Entities;
+using Velum.Utils;
 
 namespace Velum.Controllers.Caregiver;
 
@@ -18,15 +19,10 @@ public class CreateCaregiverController(ICreateCaregiverUseCase _createCaregiverU
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateUserAsync([FromBody] CreateCaregiverDto data)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!Guid.TryParse(userId, out var userGuid))
-        {
-            throw new InvalidOperationException("O ID do usuário é inválido.");
-        }
-        
+        var userId = User.GetUserId();
         
         string role = Role.Caregiver.ToString();
-        var response = await _createCaregiverUseCase.HandleAsync(data, role, userGuid);
+        var response = await _createCaregiverUseCase.HandleAsync(data, role, userId);
         return Ok(response);
     }
 }

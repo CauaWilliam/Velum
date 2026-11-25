@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velum.Application.Interfaces.UseCases.Medication;
+using Velum.Utils;
 
 namespace Velum.Controllers.Medication;
 
@@ -19,13 +20,9 @@ public class GetMedicationsByPatientController(IGetMedicationsByPatientUseCase _
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> HandleAsync([FromRoute] Guid patientId)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!Guid.TryParse(userId, out var userGuid))
-        {
-            throw new InvalidOperationException("O ID do usuário é inválido.");
-        }
+        var userId = User.GetUserId();
 
-        var response = await _useCase.GetByPatientIdAsync(patientId, userGuid);
+        var response = await _useCase.GetByPatientIdAsync(patientId, userId);
         return Ok(response);
     }
 }

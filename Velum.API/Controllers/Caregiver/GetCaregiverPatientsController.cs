@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velum.Application.Interfaces.UseCases.Caregiver;
 using Velum.Domain.Entities;
+using Velum.Utils;
 
 namespace Velum.Controllers.Caregiver;
 
@@ -19,13 +20,9 @@ public class GetCaregiverPatientsController(IGetCaregiverPatientsUseCase _useCas
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> HandleAsync()
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!Guid.TryParse(userId, out var userGuid))
-        {
-            throw new InvalidOperationException("O ID do usuário é inválido.");
-        }
-
-        var response = await _useCase.GetPatientsAsync(userGuid);
+        var userId = User.GetUserId();
+        
+        var response = await _useCase.GetPatientsAsync(userId);
         return Ok(response);
     }
 }

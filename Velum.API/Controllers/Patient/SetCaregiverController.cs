@@ -5,6 +5,7 @@ using Velum.Application.Interfaces.UseCases.Patient;
 using Velum.Application.UseCases.Patient;
 using Velum.Application.UseCases.Patient.dto.SetCaregiver;
 using Velum.Domain.Entities;
+using Velum.Utils;
 
 namespace Velum.Controllers.Patient;
 
@@ -19,13 +20,9 @@ public class SetCaregiverController(ISetCaregiverUseCase _useCase) : ControllerB
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> HandleAsync(SetCaregiverDto data)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!Guid.TryParse(userId, out var userGuid))
-        {
-            throw new InvalidOperationException("O ID do usuário é inválido.");
-        }
+        var userId = User.GetUserId();
         
-        var response = await _useCase.HandleAsync(data, userGuid);
+        var response = await _useCase.HandleAsync(data, userId);
         return Ok(response);
     }
 }

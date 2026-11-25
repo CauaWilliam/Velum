@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velum.Application.Interfaces.UseCases.Users;
 using Velum.Domain.Entities;
+using Velum.Utils;
 
 namespace Velum.Controllers.Caregiver;
 
@@ -16,13 +17,9 @@ public class GetAllCaregiversController(IGetAllCaregiverUseCase _caregiverUseCas
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetAllCaregivers(int pageNumber, int pageSize)
     {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!Guid.TryParse(userId, out var userGuid))
-        {
-            throw new InvalidOperationException("O ID do usuário é inválido.");
-        }
+        var userId = User.GetUserId();
         
-        var response = await _caregiverUseCase.GetAllAsync(userGuid, pageNumber, pageSize);
+        var response = await _caregiverUseCase.GetAllAsync(userId, pageNumber, pageSize);
         return Ok(response);
     }
 }

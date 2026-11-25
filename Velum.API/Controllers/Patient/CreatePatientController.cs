@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Velum.Application.Interfaces.UseCases.Patient;
 using Velum.Application.UseCase.Patient.Create.dto;
 using Velum.Domain.Entities;
+using Velum.Utils;
 
 namespace Velum.Controllers.Patient;
 [Route("/api")]
@@ -17,8 +18,7 @@ public class CreatePatientController(ICreatePatientUseCase createPatientUseCase)
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> HandleAsync([FromBody] CreatePatientDto data)
     {
-        var getUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var userId = Guid.Parse(getUserId);
+        var userId = User.GetUserId();
 
         var response = await createPatientUseCase.HandleAsync(data, userId);
         return Ok(response);

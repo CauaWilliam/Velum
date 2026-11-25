@@ -53,6 +53,7 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
             CredentialsAreInvalid => (HttpStatusCode.Unauthorized, "Credentials are invalid"),
             UnauthorizedAccessException => (HttpStatusCode.Unauthorized, "Não autorizado"),
             InvalidOperationException => (HttpStatusCode.BadRequest, "Operação inválida"),
+            CommitmentNotFound => (HttpStatusCode.NotFound, "Commitment not found"),
             Exception ex when ex.Message.Contains("Cuidador ja associado") => (HttpStatusCode.Conflict, "Cuidador já associado"),
             Exception ex when ex.Message.Contains("não pertence a você") => (HttpStatusCode.Forbidden, "Você não tem permissão para fazer isso"),
             
