@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Velum.Application.Interfaces.UseCases.Auth;
 using Velum.Application.UseCase.Auth.Login;
 using Velum.Application.UseCase.Auth.Login.dto;
@@ -7,6 +8,7 @@ namespace Velum.Controllers.Auth;
 
 [Route("/api")]
 [Tags("consumer-authentication")]
+[EnableRateLimiting("fixed")]
 [ApiController]
 public class ConsumerLogin(IConsumerLoginUseCase consumerLoginUseCase) : ControllerBase
 {
