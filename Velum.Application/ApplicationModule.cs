@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Velum.Application.Interfaces.UseCases.Auth;
+using Velum.Application.Interfaces.UseCases.Caregiver;
 using Velum.Application.Interfaces.UseCases.Commitment;
 using Velum.Application.Interfaces.UseCases.Medication;
 using Velum.Application.Interfaces.UseCases.Patient;
@@ -30,6 +31,16 @@ public static class ApplicationModule
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        var assembly = typeof(ApplicationModule).Assembly;
+        
+        services.AddValidatorsFromAssembly(assembly);
+        services.Scan(scan => scan
+            .FromAssemblies(assembly)
+            .AddClasses(c => c.Where(type => type.Name.EndsWith("UseCase")))
+            .AsImplementedInterfaces()
+            .WithScopedLifetime()
+        );
+        /*
         services.AddScoped<ICreateConsumerUseCase, CreateConsumerUseCase>();
         services.AddScoped<IValidator<CreateConsumerDto>, CreateConsumerDtoValidator>();
         services.AddScoped<ICreateCaregiverUseCase, CreateCaregiverUseCase>();
@@ -44,19 +55,20 @@ public static class ApplicationModule
         services.AddScoped<IValidator<CreatePatientDto>, CreatePatientDtoValidator>();
         services.AddScoped<ISetCaregiverUseCase, SetCaregiverUseCase>();
         services.AddScoped<IValidator<SetCaregiverDto>, SetCaregiverDtoValidator>();
-
-        // Logout
         services.AddScoped<ILogoutUseCase, LogoutUseCase>();
         services.AddScoped<IValidator<LogoutDto>, LogoutDtoValidator>();
-
-        // Medication
         services.AddScoped<ICreateMedicationUseCase, CreateMedicationUseCase>();
         services.AddScoped<IValidator<CreateMedicationDto>, CreateMedicationDtoValidator>();
-
-        // Commitment
         services.AddScoped<ICreateCommitmentUseCase, CreateCommitmentUseCase>();
         services.AddScoped<IValidator<CreateCommitmentDto>, CreateCommitmentDtoValidator>();
-
+        services.AddScoped<IGetAllPatientUseCase, GetAllPatientUseCase>();
+        services.AddScoped<IGetPatientByIdUseCase, GetPatientByIdUseCase>();
+        services.AddScoped<IGetAllCaregiverUseCase, GetAllCaregiverUseCase>();
+        services.AddScoped<IGetCaregiverByIdUseCase, GetCaregiverByIdUseCase>();
+        services.AddScoped<IGetCaregiverPatientsUseCase, GetCaregiverPatientsUseCase>();
+        services.AddScoped<IGetMedicationsByPatientUseCase, GetMedicationsByPatientUseCase>();
+        services.AddScoped<IGetMedicationByIdUseCase, GetMedicationByIdUseCase>();
+        */
         return services;
     }
 }

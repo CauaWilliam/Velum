@@ -1,4 +1,4 @@
-﻿namespace Velum.Application.UseCases.Commitment.dto.Create;
+﻿namespace Velum.Application.UseCases.Commitment.dto;
 
 public class GetCommitmentResponseDto
 {

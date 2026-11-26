@@ -30,12 +30,21 @@ public class CaregiverRepository(AppDbContext _dbContext) : ICaregiverRepository
         return await _dbContext.Caregivers.FirstOrDefaultAsync(c => c.Id == id);
     }
 
-    public async Task<IReadOnlyList<CaregiverEntity>> GetByConsumerIdAsync(Guid consumerId)
+    public async Task<IReadOnlyList<CaregiverEntity>> GetByConsumerIdAsync(Guid consumerId,  int pageNumber, int pageSize)
     {
         return await _dbContext.Caregivers
             .AsNoTracking()
             .Where(c => c.ConsumerId == consumerId)
             .OrderBy(c => c.Name)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
+    }
+
+    public async Task<bool> ConsumerIdIsValid(Guid consumerId)
+    {
+        var caregiver = await _dbContext.Caregivers.AnyAsync(c => c.ConsumerId == consumerId);
+        if (caregiver is false) return false;
+        return true;
     }
 }

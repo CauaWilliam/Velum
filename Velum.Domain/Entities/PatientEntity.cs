@@ -1,4 +1,6 @@
 
+using Velum.Application.Functions.Errors;
+
 namespace Velum.Domain.Entities;
 
 public class PatientEntity
@@ -27,5 +29,12 @@ public class PatientEntity
         Caregivers = new List<CaregiverEntity>();
         CreatedAt = DateTimeOffset.UtcNow;
         UpdatedAt = DateTimeOffset.UtcNow;
+    }
+
+    public bool HasAcess(Guid userId) => ConsumerId == userId || Caregivers.Any(c => c.Id == userId);
+
+    public void EnsureAcess(Guid userId)
+    {
+        if (!HasAcess(userId)) throw new UserDontHavePermission();
     }
 }

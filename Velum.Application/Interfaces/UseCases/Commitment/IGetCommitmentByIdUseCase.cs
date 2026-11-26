@@ -1,6 +1,8 @@
-﻿namespace Velum.Application.Interfaces.UseCases.Commitment;
+﻿using Velum.Application.UseCases.Commitment.dto;
 
-public class IGetCommitmentByIdUseCase
+namespace Velum.Application.Interfaces.UseCases.Commitment;
+
+public interface IGetCommitmentByIdUseCase
 {
-    
+    Task<GetCommitmentResponseDto> GetByIdAsync(Guid id, Guid userId);
 }
