@@ -7,11 +7,11 @@ namespace Velum.Controllers.Auth;
 
 [Route("/api")]
 [Tags("caregiver-authentication")]
+[EnableRateLimiting("fixed")]
 [ApiController]
 public class CaregiverLogin(ICaregiverLoginUseCase _caregiverLoginUseCase) : ControllerBase
 {
     [HttpPost("caregiver-login")]
-    [EnableRateLimiting("fixed")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> LoginAsync([FromBody] LoginDto data)
