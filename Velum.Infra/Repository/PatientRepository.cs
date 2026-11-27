@@ -52,7 +52,7 @@ public class PatientRepository(AppDbContext _dbContext) : IPatientRepository
             .FirstOrDefaultAsync(p => p.Id == patientId);
     }
 
-    public async Task<IReadOnlyList<PatientEntity>> GetByConsumerIdAsync(Guid consumerId)
+    public async Task<IReadOnlyList<PatientEntity>> GetByConsumerIdAsync(Guid consumerId,  int pageNumber, int pageSize)
     {
         return await _dbContext.Patients
             .AsNoTracking()
@@ -61,6 +61,8 @@ public class PatientRepository(AppDbContext _dbContext) : IPatientRepository
             .Include(p => p.Commitments)
             .Where(p => p.ConsumerId == consumerId)
             .OrderByDescending(p => p.CreatedAt)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
     }
 
@@ -74,18 +76,5 @@ public class PatientRepository(AppDbContext _dbContext) : IPatientRepository
             .Where(p => p.Caregivers.Any(c => c.Id == caregiverId))
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync();
-    }
-
-    public async Task<bool> ConsumerIdIsValid(Guid consumerId)
-    {
-        var patient = await _dbContext.Patients.AnyAsync(p => p.ConsumerId == consumerId);
-        var caregiver = await _dbContext.Caregivers.AnyAsync(c => c.ConsumerId == consumerId);
-        
-        if (!patient || !caregiver)
-        {
-            return false;
-        }
-        
-        return true;
     }
 }

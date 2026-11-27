@@ -52,10 +52,6 @@ public class SetCaregiverUseCaseTests
             .ReturnsAsync(caregiver);
 
         _patientRepositoryMock
-            .Setup(r => r.ConsumerIdIsValid(consumerId))
-            .ReturnsAsync(true);
-
-        _patientRepositoryMock
             .Setup(r => r.AddCaregiverAsync(patient, caregiver))
             .Returns(Task.CompletedTask);
 
@@ -74,7 +70,6 @@ public class SetCaregiverUseCaseTests
         _validatorMock.Verify(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()), Times.Once);
         _patientRepositoryMock.Verify(r => r.FindByIdAsync(patient.Id), Times.Once);
         _caregiverRepositoryMock.Verify(r => r.GetByIdAsync(caregiverId), Times.Once);
-        _patientRepositoryMock.Verify(r => r.ConsumerIdIsValid(consumerId), Times.Once);
         _patientRepositoryMock.Verify(r => r.AddCaregiverAsync(patient, caregiver), Times.Once);
     }
 
@@ -205,13 +200,14 @@ public class SetCaregiverUseCaseTests
     }
 
     [Fact]
-    public async Task HandleAsync_ShouldThrowException_WhenConsumerIdIsNotValid()
+    public async Task HandleAsync_ShouldThrowUserDontHavePermission_WhenPatientBelongsToAnotherConsumer()
     {
         // Arrange
         var consumerId = Guid.NewGuid();
+        var otherConsumerId = Guid.NewGuid();
         var caregiverId = Guid.NewGuid();
 
-        var patient = new PatientEntity("Paciente", consumerId, "Obs");
+        var patient = new PatientEntity("Paciente", otherConsumerId, "Obs");
         var caregiver = new CaregiverEntity("Cuidador", "cuidador@example.com", consumerId, "hash", Role.Caregiver)
         {
             Id = caregiverId
@@ -230,9 +226,42 @@ public class SetCaregiverUseCaseTests
             .Setup(r => r.GetByIdAsync(caregiverId))
             .ReturnsAsync(caregiver);
 
+        var sut = CreateSut();
+
+        // Act
+        var act = () => sut.HandleAsync(dto, consumerId);
+
+        // Assert
+        await act.Should().ThrowAsync<UserDontHavePermission>();
+        _patientRepositoryMock.Verify(r => r.AddCaregiverAsync(It.IsAny<PatientEntity>(), It.IsAny<CaregiverEntity>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ShouldThrowUserDontHavePermission_WhenCaregiverBelongsToAnotherConsumer()
+    {
+        // Arrange
+        var consumerId = Guid.NewGuid();
+        var otherConsumerId = Guid.NewGuid();
+        var caregiverId = Guid.NewGuid();
+
+        var patient = new PatientEntity("Paciente", consumerId, "Obs");
+        var caregiver = new CaregiverEntity("Cuidador", "cuidador@example.com", otherConsumerId, "hash", Role.Caregiver)
+        {
+            Id = caregiverId
+        };
+        var dto = new SetCaregiverDto { PatientId = patient.Id, CaregiverId = caregiverId };
+
+        _validatorMock
+            .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult());
+
         _patientRepositoryMock
-            .Setup(r => r.ConsumerIdIsValid(consumerId))
-            .ReturnsAsync(false);
+            .Setup(r => r.FindByIdAsync(patient.Id))
+            .ReturnsAsync(patient);
+
+        _caregiverRepositoryMock
+            .Setup(r => r.GetByIdAsync(caregiverId))
+            .ReturnsAsync(caregiver);
 
         var sut = CreateSut();
 
@@ -240,7 +269,7 @@ public class SetCaregiverUseCaseTests
         var act = () => sut.HandleAsync(dto, consumerId);
 
         // Assert
-        await act.Should().ThrowAsync<Exception>().WithMessage("*não pertence a você*");
+        await act.Should().ThrowAsync<UserDontHavePermission>();
         _patientRepositoryMock.Verify(r => r.AddCaregiverAsync(It.IsAny<PatientEntity>(), It.IsAny<CaregiverEntity>()), Times.Never);
     }
 }

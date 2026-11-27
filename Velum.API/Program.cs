@@ -47,10 +47,16 @@ builder.Services.AddRateLimiter(rateLimitOptions =>
 const string corsPolicy = "AllowFrontend";
 builder.Services.AddCors(options =>
 {
+    var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
     options.AddPolicy(corsPolicy, policy =>
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyHeader()
+        if (allowedOrigins.Length > 0)
+            policy.WithOrigins(allowedOrigins);
+        else if (builder.Environment.IsDevelopment())
+            policy.AllowAnyOrigin();
+
+        policy.AllowAnyHeader()
               .AllowAnyMethod();
     });
 });
@@ -92,14 +98,15 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-}
-
 app.UseExceptionHandler();
 app.UseCors(corsPolicy);
-app.UseSwagger();
-app.UseSwaggerUI();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();

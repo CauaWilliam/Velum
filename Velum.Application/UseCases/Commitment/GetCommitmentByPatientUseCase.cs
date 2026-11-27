@@ -5,7 +5,7 @@ using Velum.Domain.Interfaces.Repository;
 
 namespace Velum.Application.UseCases.Commitment;
 
-public class GetCommitmentByPatientIdUseCase(
+public class GetCommitmentByPatientUseCase(
     ICommitmentRepository _commitmentRepository,
     IPatientRepository _patientRepository
     
@@ -15,10 +15,9 @@ public class GetCommitmentByPatientIdUseCase(
     {
         var patient = await _patientRepository.FindByIdAsync(patientId);
         if (patient is null) throw new PatientNotFound();
-
-        var isOwner = patient.ConsumerId == userId;
-        var isAssignedCaregiver = patient.Caregivers.Any(c => c.Id == userId);
-
+        
+        patient.EnsureAcess(userId);
+        
         var commitments = await _commitmentRepository.GetByPatientIdAsync(patientId);
 
         return commitments.Select(c => new GetCommitmentResponseDto

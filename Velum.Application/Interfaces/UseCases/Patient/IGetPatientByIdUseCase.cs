@@ -1,6 +1,8 @@
-﻿namespace Velum.Application.Interfaces.UseCases.Patient;
+﻿using Velum.Application.UseCases.Patient.dto.GetAllPatients;
 
-public class IGetPatientByIdUseCase
+namespace Velum.Application.Interfaces.UseCases.Patient;
+
+public interface IGetPatientByIdUseCase
 {
-    
+    Task<GetPatientResponseDto> GetByIdAsync(Guid patientId, Guid userId);
 }

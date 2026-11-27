@@ -1,6 +1,6 @@
 ﻿namespace Velum.Application.UseCases.Patient.dto.GetAllPatients;
 
-public class GetAllPatientDto
+public class GetAllPatientResponseDto
 {
     public Guid Id { get; init; }
     public string Name { get; init; }

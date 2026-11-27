@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Velum.Application.Functions.Errors;
 using Velum.Application.Interfaces.UseCases.Patient;
 using Velum.Application.UseCases.Patient.dto.SetCaregiver;
@@ -22,10 +22,12 @@ public class SetCaregiverUseCase(
         var caregiver = await _caregiverRepository.GetByIdAsync(data.CaregiverId);
 
         if (patient == null || caregiver == null) throw new UserNotFound();
-        if(patient.Caregivers.Any(c => c.Id == caregiver.Id)) throw new Exception("Cuidador ja associado ao paciente");
-        
-        var validateRelation = await _patientRepository.ConsumerIdIsValid(consumerId);
-        if (validateRelation == false) throw new Exception("Esse usuario não pertence a você");
+
+        // O paciente e o cuidador precisam pertencer ao consumer autenticado
+        if (patient.ConsumerId != consumerId) throw new UserDontHavePermission();
+        if (caregiver.ConsumerId != consumerId) throw new UserDontHavePermission();
+
+        if (patient.Caregivers.Any(c => c.Id == caregiver.Id)) throw new Exception("Cuidador ja associado ao paciente");
         
         await _patientRepository.AddCaregiverAsync(patient, caregiver);
 
