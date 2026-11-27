@@ -9,5 +9,4 @@ public interface ICaregiverRepository
     Task<CaregiverEntity?> FindByIdAsync(Guid id);
     Task<CaregiverEntity?> FindByEmailAsync(string email);
     Task<IReadOnlyList<CaregiverEntity>> GetByConsumerIdAsync(Guid consumerId, int pageNumber, int pageSize);
-    Task<bool> ConsumerIdIsValid(Guid consumerId);
 }

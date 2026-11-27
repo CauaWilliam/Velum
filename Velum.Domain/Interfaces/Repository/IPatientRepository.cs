@@ -11,5 +11,4 @@ public interface IPatientRepository
     Task<PatientEntity?> FindByIdWithDetailsAsync(Guid patientId);
     Task<IReadOnlyList<PatientEntity>> GetByConsumerIdAsync(Guid consumerId,  int pageNumber, int pageSize);
     Task<IReadOnlyList<PatientEntity>> GetByCaregiverIdAsync(Guid caregiverId);
-    Task<bool> ConsumerIdIsValid(Guid consumerId);
 }

@@ -40,11 +40,4 @@ public class CaregiverRepository(AppDbContext _dbContext) : ICaregiverRepository
             .Take(pageSize)
             .ToListAsync();
     }
-
-    public async Task<bool> ConsumerIdIsValid(Guid consumerId)
-    {
-        var caregiver = await _dbContext.Caregivers.AnyAsync(c => c.ConsumerId == consumerId);
-        if (caregiver is false) return false;
-        return true;
-    }
 }

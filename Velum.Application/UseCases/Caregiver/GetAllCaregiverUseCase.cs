@@ -1,4 +1,5 @@
-﻿using Velum.Application.Interfaces.UseCases.Users;
+﻿using Velum.Application.Functions.Errors;
+using Velum.Application.Interfaces.UseCases.Users;
 using Velum.Application.UseCase.Caregiver.dto.Get;
 using Velum.Domain.Interfaces.Repository;
 
@@ -11,10 +12,8 @@ public class GetAllCaregiverUseCase(
 {
     public async Task<IReadOnlyList<GetAllCaregiverDto>> GetAllAsync(Guid consumerId, int pageNumber, int pageSize)
     {
-        var validateAssign = await _caregiverRepository.ConsumerIdIsValid(consumerId);
-        if (!validateAssign) throw new UnauthorizedAccessException();
-        
         var consumer = await _consumerRepository.FindByIdAsync(consumerId);
+        if (consumer is null) throw new UserNotFound();
         
         var caregiver = await _caregiverRepository.GetByConsumerIdAsync(consumerId,  pageNumber, pageSize);
 

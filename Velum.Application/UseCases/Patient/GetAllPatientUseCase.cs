@@ -11,9 +11,6 @@ public class GetAllPatientUseCase(
 {
     public async Task<IReadOnlyList<GetAllPatientResponseDto>> GetAllAsync(Guid consumerId,  int pageNumber, int pageSize)
     {
-        var validateAssing = await _patientRepository.ConsumerIdIsValid(consumerId);
-        if (!validateAssing) throw new UnauthorizedAccessException();
-
         var patients = await _patientRepository.GetByConsumerIdAsync(consumerId, pageNumber, pageSize);
 
         var result = patients.Select(p => new GetAllPatientResponseDto
