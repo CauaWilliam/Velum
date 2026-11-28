@@ -33,7 +33,7 @@ public class GetPatientByIdUseCase(
             ConsumerId = patient.ConsumerId,
             Caregivers = patient.Caregivers.Select(c => new GetAllPatientCaregiversDto
             {
-                Id = c.Id ?? Guid.Empty,
+                Id = c.Id,
                 Name = c.Name,
             }),
             Medications = patient.Medications.Select(m => new GetAllPatientMedicationDto

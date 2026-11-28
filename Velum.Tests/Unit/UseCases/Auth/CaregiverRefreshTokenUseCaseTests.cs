@@ -41,7 +41,7 @@ public class CaregiverRefreshTokenUseCaseTests
         const string currentHash = "hashed_caregiver_token";
 
         var caregiver = new CaregiverEntity("Caregiver", "caregiver@example.com", Guid.NewGuid(), "hash", Role.Caregiver);
-        var storedToken = new CaregiverRefreshTokenEntity(caregiver.Id!.Value, currentHash, 7);
+        var storedToken = new CaregiverRefreshTokenEntity(caregiver.Id, currentHash, 7);
 
         _validatorMock
             .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))

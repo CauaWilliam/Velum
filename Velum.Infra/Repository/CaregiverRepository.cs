@@ -11,7 +11,7 @@ public class CaregiverRepository(AppDbContext _dbContext) : ICaregiverRepository
     {
         var response = await _dbContext.Caregivers.AddAsync(caregiver);
         await _dbContext.SaveChangesAsync();
-        return response.Entity.Id ?? Guid.Empty;
+        return response.Entity.Id;
     }
 
     public async Task<CaregiverEntity> GetByIdAsync(Guid id)

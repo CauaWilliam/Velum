@@ -37,7 +37,7 @@ public class ConsumerLoginUseCase(
         var expiresInDays = _configuration.GetValue<int>("JwtSettings:RefreshTokenExpirationInDays");
 
         var newStoredToken = new ConsumerRefreshTokenEntity(
-            userFound.Id ?? Guid.Empty,
+            userFound.Id,
             refreshTokenHash,
             expiresInDays
         );

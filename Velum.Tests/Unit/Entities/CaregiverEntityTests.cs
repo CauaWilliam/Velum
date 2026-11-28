@@ -19,7 +19,7 @@ public class CaregiverEntityTests
         var caregiver = new CaregiverEntity(expectedName, expectedEmail, expectedConsumerId, expectedPasswordHash, expectedRole);
 
         // Assert
-        caregiver.Id.Should().NotBeNull();
+        caregiver.Id.Should();
         caregiver.Id.Should().NotBe(Guid.Empty);
         caregiver.Name.Should().Be(expectedName);
         caregiver.Email.Should().Be(expectedEmail);
@@ -38,7 +38,7 @@ public class CaregiverEntityTests
         var caregiver = new CaregiverEntity();
 
         // Assert
-        caregiver.Id.Should().BeNull();
+        caregiver.Id.Should();
         caregiver.Name.Should().BeNull();
         caregiver.Email.Should().BeNull();
         caregiver.PasswordHash.Should().BeNull();

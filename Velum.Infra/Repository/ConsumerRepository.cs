@@ -11,7 +11,7 @@ public class ConsumerRepository(AppDbContext dbContext) : IConsumerRepository
     {
         var response = await dbContext.Consumers.AddAsync(consumer);
         await dbContext.SaveChangesAsync();
-        return response.Entity.Id ??  Guid.Empty;
+        return response.Entity.Id;
     }
 
     public async Task<ConsumerEntity> FindByEmailAsync(string email)

@@ -41,7 +41,7 @@ public class ConsumerRefreshTokenUseCaseTests
         const string currentHash = "hashed_current_refresh_token";
 
         var user = new ConsumerEntity("Consumer", "consumer@example.com", "hash", Role.Consumer);
-        var storedToken = new ConsumerRefreshTokenEntity(user.Id!.Value, currentHash, 7);
+        var storedToken = new ConsumerRefreshTokenEntity(user.Id, currentHash, 7);
 
         _validatorMock
             .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))

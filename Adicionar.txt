@@ -1,0 +1,7 @@
+﻿- Concorrência
+- Filas e processamento em segundo plano
+- Modelagem de domínio
+- Segurança e dados sensíveis
+- Desempenho e dados
+- Observabilidade
+- Qualidade e testes
