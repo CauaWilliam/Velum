@@ -40,4 +40,20 @@ public class CaregiverRepository(AppDbContext _dbContext) : ICaregiverRepository
             .Take(pageSize)
             .ToListAsync();
     }
+
+    public async Task DeleteAsync(CaregiverEntity caregiver)
+    {
+        var caregiverId = caregiver.Id;
+
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+        // A FK dos refresh tokens usa DeleteBehavior.Restrict: sem apagá-los antes, o delete do cuidador falharia.
+        await _dbContext.CaregiversRefreshTokens
+            .Where(token => token.CaregiverId == caregiverId)
+            .ExecuteDeleteAsync();
+
+        _dbContext.Caregivers.Remove(caregiver);
+        await _dbContext.SaveChangesAsync();
+        await transaction.CommitAsync();
+    }
 }
