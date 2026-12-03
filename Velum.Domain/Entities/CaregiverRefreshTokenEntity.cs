@@ -1,3 +1,4 @@
+using Velum.Application.Functions.Errors;
 using Velum.Domain.Functions.Errors;
 
 namespace Velum.Domain.Entities;

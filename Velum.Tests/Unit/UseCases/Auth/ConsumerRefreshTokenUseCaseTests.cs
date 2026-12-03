@@ -41,7 +41,7 @@ public class ConsumerRefreshTokenUseCaseTests
         const string currentHash = "hashed_current_refresh_token";
 
         var user = new ConsumerEntity("Consumer", "consumer@example.com", "hash", Role.Consumer);
-        var storedToken = new ConsumerRefreshTokenEntity(user.Id!.Value, currentHash, 7);
+        var storedToken = new ConsumerRefreshTokenEntity(user.Id, currentHash, 7);
 
         _validatorMock
             .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
@@ -72,7 +72,7 @@ public class ConsumerRefreshTokenUseCaseTests
             .Returns("new_access_token");
 
         _refreshTokenRepositoryMock
-            .Setup(r => r.RotateAsync(It.IsAny<ConsumerRefreshTokenEntity>(), It.IsAny<ConsumerRefreshTokenEntity>()))
+            .Setup(r => r.TryConsumeAsync(currentHash, It.IsAny<ConsumerRefreshTokenEntity>()))
             .Returns(Task.CompletedTask);
 
         var sut = CreateSut();
@@ -85,11 +85,14 @@ public class ConsumerRefreshTokenUseCaseTests
         result.AccessToken.Should().Be("new_access_token");
         result.RefreshToken.Should().Be("new_refresh_token");
 
-        storedToken.IsRevoked.Should().BeTrue();
-        _refreshTokenRepositoryMock.Verify(r => r.RotateAsync(
-            storedToken,
+        _refreshTokenRepositoryMock.Verify(r => r.TryConsumeAsync(
+            currentHash,
             It.Is<ConsumerRefreshTokenEntity>(t => t.UserId == storedToken.UserId && t.TokenHash == "new_hashed_token")
         ), Times.Once);
+        _refreshTokenRepositoryMock.Verify(r => r.RotateAsync(
+            It.IsAny<ConsumerRefreshTokenEntity>(),
+            It.IsAny<ConsumerRefreshTokenEntity>()
+        ), Times.Never);
     }
 
     [Fact]
@@ -139,6 +142,7 @@ public class ConsumerRefreshTokenUseCaseTests
         // Assert
         await act.Should().ThrowAsync<RefreshTokenIsInvalid>();
         _consumerRepositoryMock.Verify(r => r.FindByIdAsync(It.IsAny<Guid>()), Times.Never);
+        _refreshTokenRepositoryMock.Verify(r => r.TryConsumeAsync(It.IsAny<string>(), It.IsAny<ConsumerRefreshTokenEntity>()), Times.Never);
     }
 
     [Fact]
@@ -171,6 +175,7 @@ public class ConsumerRefreshTokenUseCaseTests
         // Assert
         await act.Should().ThrowAsync<RefreshTokenIsInvalid>();
         _consumerRepositoryMock.Verify(r => r.FindByIdAsync(It.IsAny<Guid>()), Times.Never);
+        _refreshTokenRepositoryMock.Verify(r => r.TryConsumeAsync(It.IsAny<string>(), It.IsAny<ConsumerRefreshTokenEntity>()), Times.Never);
     }
 
     [Fact]
@@ -205,6 +210,122 @@ public class ConsumerRefreshTokenUseCaseTests
 
         // Assert
         await act.Should().ThrowAsync<RefreshTokenIsInvalid>();
-        _refreshTokenRepositoryMock.Verify(r => r.RotateAsync(It.IsAny<ConsumerRefreshTokenEntity>(), It.IsAny<ConsumerRefreshTokenEntity>()), Times.Never);
+        _refreshTokenRepositoryMock.Verify(r => r.TryConsumeAsync(It.IsAny<string>(), It.IsAny<ConsumerRefreshTokenEntity>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldPropagateException_WhenTokenWasAlreadyConsumedByAnotherRequest()
+    {
+        // Arrange
+        var dto = new RefreshTokenDto { RefreshToken = "valid_current_refresh_token" };
+        const string currentHash = "hashed_current_refresh_token";
+
+        var user = new ConsumerEntity("Consumer", "consumer@example.com", "hash", Role.Consumer);
+        var storedToken = new ConsumerRefreshTokenEntity(user.Id, currentHash, 7);
+
+        SetupRefreshFlowDependencies(dto, currentHash, storedToken, user);
+
+        _refreshTokenRepositoryMock
+            .Setup(r => r.FindByHashAsync(currentHash))
+            .ReturnsAsync(storedToken);
+
+        // A Infra lança sua própria exceção quando o update atômico afeta 0 linhas.
+        // O projeto de testes não referencia a Infra, então uma exceção qualquer representa essa falha.
+        _refreshTokenRepositoryMock
+            .Setup(r => r.TryConsumeAsync(currentHash, It.IsAny<ConsumerRefreshTokenEntity>()))
+            .ThrowsAsync(new InvalidOperationException("Token already consumed"));
+
+        var sut = CreateSut();
+
+        // Act
+        var act = () => sut.RefreshAsync(dto);
+
+        // Assert
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        _refreshTokenRepositoryMock.Verify(r => r.TryConsumeAsync(currentHash, It.IsAny<ConsumerRefreshTokenEntity>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_ShouldAllowOnlyOneRequestToSucceed_WhenTwoRequestsUseTheSameTokenConcurrently()
+    {
+        // Arrange
+        var dto = new RefreshTokenDto { RefreshToken = "valid_current_refresh_token" };
+        const string currentHash = "hashed_current_refresh_token";
+
+        var user = new ConsumerEntity("Consumer", "consumer@example.com", "hash", Role.Consumer);
+        var storedToken = new ConsumerRefreshTokenEntity(user.Id, currentHash, 7);
+
+        SetupRefreshFlowDependencies(dto, currentHash, storedToken, user);
+
+        // As duas requisições leem o token (ainda válido) antes de qualquer uma consumi-lo.
+        // Isso reproduz a janela da corrida: a checagem em memória (IsValid) passa para as duas.
+        var requestsThatReadTheToken = 0;
+        var bothRequestsRead = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        _refreshTokenRepositoryMock
+            .Setup(r => r.FindByHashAsync(currentHash))
+            .Returns(async () =>
+            {
+                if (Interlocked.Increment(ref requestsThatReadTheToken) == 2) bothRequestsRead.SetResult();
+                await bothRequestsRead.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                return storedToken;
+            });
+
+        // Substituto do update atômico do banco: só a primeira chamada consome o token.
+        var consumeCalls = 0;
+        _refreshTokenRepositoryMock
+            .Setup(r => r.TryConsumeAsync(currentHash, It.IsAny<ConsumerRefreshTokenEntity>()))
+            .Returns(() => Interlocked.Increment(ref consumeCalls) == 1
+                ? Task.CompletedTask
+                : Task.FromException(new InvalidOperationException("Token already consumed")));
+
+        var sut = CreateSut();
+
+        // Act
+        var requests = new[] { sut.RefreshAsync(dto), sut.RefreshAsync(dto) };
+        try
+        {
+            await Task.WhenAll(requests);
+        }
+        catch (InvalidOperationException)
+        {
+            // esperado: a requisição que perdeu a corrida falha
+        }
+
+        // Assert
+        requests.Count(r => r.IsCompletedSuccessfully).Should().Be(1);
+        requests.Count(r => r.IsFaulted).Should().Be(1);
+        _refreshTokenRepositoryMock.Verify(r => r.TryConsumeAsync(currentHash, It.IsAny<ConsumerRefreshTokenEntity>()), Times.Exactly(2));
+    }
+
+    private void SetupRefreshFlowDependencies(
+        RefreshTokenDto dto,
+        string currentHash,
+        ConsumerRefreshTokenEntity storedToken,
+        ConsumerEntity user)
+    {
+        _validatorMock
+            .Setup(v => v.ValidateAsync(dto, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult());
+
+        _tokenManagerMock
+            .Setup(t => t.HashToken(dto.RefreshToken))
+            .Returns(currentHash);
+
+        _consumerRepositoryMock
+            .Setup(r => r.FindByIdAsync(storedToken.UserId))
+            .ReturnsAsync(user);
+
+        _tokenManagerMock
+            .Setup(t => t.GenerateRefreshToken())
+            .Returns("new_refresh_token");
+
+        _tokenManagerMock
+            .Setup(t => t.HashToken("new_refresh_token"))
+            .Returns("new_hashed_token");
+
+        _tokenManagerMock
+            .Setup(t => t.GenerateToken(user))
+            .Returns("new_access_token");
     }
 }

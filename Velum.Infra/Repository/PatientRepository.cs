@@ -77,4 +77,10 @@ public class PatientRepository(AppDbContext _dbContext) : IPatientRepository
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync();
     }
+
+    public async Task DeleteAsync(PatientEntity patient)
+    {
+        _dbContext.Patients.Remove(patient);
+        await _dbContext.SaveChangesAsync();
+    }
 }

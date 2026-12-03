@@ -19,9 +19,9 @@ public class GetAllCaregiverUseCase(
 
         var result = caregiver.Select(c => new GetAllCaregiverDto
         {
-            Id = c.Id ?? Guid.Empty,
+            Id = c.Id,
             Name = c.Name,
-            ConsumerId = consumer.Id ?? Guid.Empty,
+            ConsumerId = consumer.Id,
             ConsumerName = consumer.Name,
         }).ToList();
 

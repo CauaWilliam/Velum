@@ -21,7 +21,7 @@ public class GetAllPatientUseCase(
             ConsumerId = p.ConsumerId,
             Caregivers = p.Caregivers.Select(c => new GetAllPatientCaregiversDto
             {
-                Id = c.Id ?? Guid.Empty,
+                Id = c.Id,
                 Name = c.Name,
             }),
             Medications = p.Medications.Select(m => new GetAllPatientMedicationDto

@@ -38,7 +38,7 @@ public class CaregiverLoginUseCase(
         var expiresInDays = _configuration.GetValue<int>("JwtSettings:RefreshTokenExpirationInDays");
 
         var newStoredToken = new CaregiverRefreshTokenEntity(
-            userFound.Id ?? Guid.Empty,
+            userFound.Id,
             refreshTokenHash,
             expiresInDays
         );

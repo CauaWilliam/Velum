@@ -11,7 +11,7 @@ public class CaregiverRepository(AppDbContext _dbContext) : ICaregiverRepository
     {
         var response = await _dbContext.Caregivers.AddAsync(caregiver);
         await _dbContext.SaveChangesAsync();
-        return response.Entity.Id ?? Guid.Empty;
+        return response.Entity.Id;
     }
 
     public async Task<CaregiverEntity> GetByIdAsync(Guid id)
@@ -39,5 +39,21 @@ public class CaregiverRepository(AppDbContext _dbContext) : ICaregiverRepository
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
+    }
+
+    public async Task DeleteAsync(CaregiverEntity caregiver)
+    {
+        var caregiverId = caregiver.Id;
+
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+        // A FK dos refresh tokens usa DeleteBehavior.Restrict: sem apagá-los antes, o delete do cuidador falharia.
+        await _dbContext.CaregiversRefreshTokens
+            .Where(token => token.CaregiverId == caregiverId)
+            .ExecuteDeleteAsync();
+
+        _dbContext.Caregivers.Remove(caregiver);
+        await _dbContext.SaveChangesAsync();
+        await transaction.CommitAsync();
     }
 }

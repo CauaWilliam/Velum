@@ -22,8 +22,7 @@ public class SetCaregiverUseCase(
         var caregiver = await _caregiverRepository.GetByIdAsync(data.CaregiverId);
 
         if (patient == null || caregiver == null) throw new UserNotFound();
-
-        // O paciente e o cuidador precisam pertencer ao consumer autenticado
+        
         if (patient.ConsumerId != consumerId) throw new UserDontHavePermission();
         if (caregiver.ConsumerId != consumerId) throw new UserDontHavePermission();
 
@@ -33,7 +32,7 @@ public class SetCaregiverUseCase(
 
         return new SetCaregiverResponseDto
         {
-            CaregiverId = caregiver.Id ?? Guid.Empty,
+            CaregiverId = caregiver.Id,
             CaregiverName = caregiver.Name,
             PatientId = patient.Id,
             PatientName = patient.Name

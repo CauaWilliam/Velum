@@ -43,9 +43,7 @@ public class ConsumerRefreshTokenUseCase(
             expiresInDays
         );
         
-        storedToken.Revoke();
-        
-        await consumerRefreshTokenRepository.RotateAsync(storedToken, newStoredToken);
+        await consumerRefreshTokenRepository.TryConsumeAsync(currentHash, newStoredToken);
         
         return new LoginResponseDto
         {

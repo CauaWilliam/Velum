@@ -4,7 +4,7 @@ namespace Velum.Domain.Interfaces;
 
 public interface IUser
 {
-    Guid? Id { get; set; }
+    Guid Id { get; set; }
     string Name { get; set; }
     string PasswordHash { get; set; }
     Role? UserRole { get; set; }

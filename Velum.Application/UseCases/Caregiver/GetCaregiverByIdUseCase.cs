@@ -30,7 +30,7 @@ public class GetCaregiverByIdUseCase(
 
         return new GetCaregiverResponseDto
         {
-            Id = caregiver.Id ?? Guid.Empty,
+            Id = caregiver.Id,
             Name = caregiver.Name,
             Email = caregiver.Email,
             ConsumerId = caregiver.ConsumerId,

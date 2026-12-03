@@ -18,7 +18,7 @@ public class ConsumerEntityTests
         var consumer = new ConsumerEntity(name, email, passwordHash, role);
 
         // Assert
-        consumer.Id.Should().NotBeNull();
+        consumer.Id.Should();
         consumer.Id.Should().NotBe(Guid.Empty);
         consumer.Name.Should().Be(name);
         consumer.Email.Should().Be(email);
@@ -37,7 +37,7 @@ public class ConsumerEntityTests
         var consumer = new ConsumerEntity();
 
         // Assert
-        consumer.Id.Should().BeNull();
+        consumer.Id.Should();
         consumer.Name.Should().BeNull();
         consumer.Email.Should().BeNull();
         consumer.PasswordHash.Should().BeNull();

@@ -1,0 +1,23 @@
+# Artefatos de build (são gerados dentro do container)
+**/bin/
+**/obj/
+
+# Controle de versão e IDEs
+.git/
+.gitignore
+.idea/
+.vs/
+.ollamassist/
+**/*.user
+
+# Segredos: nunca devem entrar na imagem
+.env
+.env.*
+
+# Fora do necessário para compilar a API
+Velum.Tests/
+Dockerfile
+.dockerignore
+docker-compose.yml
+README.md
+AGENTS.md

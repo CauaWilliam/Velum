@@ -38,13 +38,12 @@ public class CaregiverRefreshTokenUseCase(
         var expiresInDays = _configuration.GetValue<int>("JwtSettings:RefreshTokenExpirationInDays");
 
         var newStoredToken = new CaregiverRefreshTokenEntity(
-            user.Id ?? Guid.Empty, 
+            user.Id, 
             newHash, 
             expiresInDays
         );
-        storedToken.Revoke();
-
-        await _caregiverRefreshTokenRepository.RotateAsync(storedToken, newStoredToken);
+        
+        await _caregiverRefreshTokenRepository.TryConsumeAsync(currentHash, newStoredToken);
 
         return new LoginResponseDto
         {

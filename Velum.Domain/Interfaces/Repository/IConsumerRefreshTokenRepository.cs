@@ -8,4 +8,6 @@ public interface IConsumerRefreshTokenRepository
    Task CreateAsync(ConsumerRefreshTokenEntity consumerRefreshToken);
    Task UpdateAsync(ConsumerRefreshTokenEntity consumerRefreshToken);
    Task RotateAsync(ConsumerRefreshTokenEntity currentConsumerToken, ConsumerRefreshTokenEntity newConsumerToken);
+   Task TryConsumeAsync(string hashToken, ConsumerRefreshTokenEntity newConsumerToken);
+   
 }
